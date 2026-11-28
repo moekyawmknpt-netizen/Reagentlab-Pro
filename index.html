@@ -1,0 +1,3167 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReagentLab Pro — Neumorphic Lab Management Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Myanmar"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            neu: {
+              bg: '#e6ebf0',
+              surface: '#eaedf1',
+              light: '#ffffff',
+              dark: '#c5cdd6',
+              accent: '#0ea5e9',
+              accentDark: '#0284c7',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --neu-bg: #e6ebf0;
+      --neu-surface: #eaedf1;
+      --neu-shadow-light: #ffffff;
+      --neu-shadow-dark: #c5cdd6;
+      --neu-accent: #0ea5e9;
+      --neu-accent-deep: #0284c7;
+    }
+
+    body {
+      background-color: var(--neu-bg);
+      color: #2d3748;
+      font-family: "Noto Sans Myanmar", "Inter", system-ui, sans-serif;
+    }
+
+    /* Soft Neumorphic Elevated Card */
+    .neu-card {
+      background: var(--neu-surface);
+      border-radius: 26px;
+      box-shadow:
+        10px 10px 22px var(--neu-shadow-dark),
+        -10px -10px 22px var(--neu-shadow-light);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .neu-card-sm {
+      background: var(--neu-surface);
+      border-radius: 18px;
+      box-shadow:
+        6px 6px 14px var(--neu-shadow-dark),
+        -6px -6px 14px var(--neu-shadow-light);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    /* Neumorphic Inset Input & Search */
+    .neu-inset {
+      background: #e3e8ee;
+      border-radius: 14px;
+      box-shadow:
+        inset 3px 3px 6px #c4ccd5,
+        inset -3px -3px 6px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #1e293b;
+      transition: all 0.18s ease;
+    }
+
+    .neu-inset:focus {
+      outline: none;
+      box-shadow:
+        inset 4px 4px 8px #bec7d1,
+        inset -4px -4px 8px #ffffff,
+        0 0 0 2px rgba(14, 165, 233, 0.35);
+    }
+
+    /* Neumorphic Button */
+    .neu-btn {
+      background: var(--neu-surface);
+      border-radius: 14px;
+      box-shadow:
+        5px 5px 10px var(--neu-shadow-dark),
+        -5px -5px 10px var(--neu-shadow-light);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .neu-btn:hover {
+      color: #0284c7;
+      transform: translateY(-1px);
+    }
+
+    .neu-btn:active {
+      box-shadow:
+        inset 3px 3px 6px var(--neu-shadow-dark),
+        inset -3px -3px 6px var(--neu-shadow-light);
+      transform: translateY(0);
+    }
+
+    /* Glowing Sky Blue Circular FAB (+) Button */
+    .neu-fab {
+      background: linear-gradient(145deg, #22b8f6, #0284c7);
+      color: #ffffff;
+      border-radius: 9999px;
+      box-shadow:
+        6px 6px 14px rgba(14, 165, 233, 0.38),
+        -4px -4px 10px #ffffff,
+        inset 2px 2px 4px rgba(255, 255, 255, 0.45);
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+
+    .neu-fab:hover {
+      transform: scale(1.04);
+      box-shadow:
+        8px 8px 18px rgba(14, 165, 233, 0.48),
+        -4px -4px 12px #ffffff;
+    }
+
+    .neu-fab:active {
+      transform: scale(0.97);
+    }
+
+    /* Folder-Tab Style Navigation matching the reference image */
+    .folder-tabs-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.25rem;
+      overflow-x: auto;
+      padding: 6px 6px 0 6px;
+    }
+
+    .folder-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.15rem 0.6rem 1.05rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #64748b;
+      background: #dfe5ec;
+      border-top-left-radius: 14px;
+      border-top-right-radius: 18px;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0% 100%);
+      box-shadow: inset 0 -2px 4px rgba(163, 177, 198, 0.35);
+      white-space: nowrap;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+
+    .folder-tab:hover {
+      color: #0284c7;
+      background: #e6ebf1;
+    }
+
+    .folder-tab.active {
+      background: var(--neu-surface);
+      color: #1e293b;
+      font-weight: 700;
+      z-index: 2;
+      box-shadow:
+        -3px -3px 8px rgba(255, 255, 255, 0.9),
+        3px -2px 8px rgba(197, 205, 214, 0.55);
+    }
+
+    /* Neumorphic Divider Line */
+    .neu-divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #cbd5e1 15%, #cbd5e1 85%, transparent);
+      box-shadow: 0 1px 0 #ffffff;
+    }
+
+    /* Neumorphic Row Separator */
+    .neu-row {
+      border-bottom: 1px solid rgba(197, 205, 214, 0.55);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: background 0.15s ease;
+    }
+
+    .neu-row:hover {
+      background: rgba(255, 255, 255, 0.38);
+    }
+
+    /* Circular Info Badge (i) */
+    .neu-info-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0ea5e9;
+      background: var(--neu-surface);
+      box-shadow:
+        2px 2px 5px var(--neu-shadow-dark),
+        -2px -2px 5px var(--neu-shadow-light);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .neu-card, .neu-card-sm {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between pb-10">
+
+  <!-- MAIN NEUMORPHIC SHELL -->
+  <div class="max-w-[1280px] w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 space-y-5">
+
+    <!-- TOP NEUMORPHIC HEADER -->
+    <header class="neu-card px-5 sm:px-7 pt-5 pb-6 space-y-4 no-print">
+      <!-- Top Bar: Geometric Brand Logo & Utility Icons -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- Geometric Neumorphic Logo Icon -->
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-[#e3e8ee] shadow-[4px_4px_8px_#c5cdd6,-4px_-4px_8px_#ffffff]">
+            <svg viewBox="0 0 32 32" class="w-6 h-6 text-slate-800" fill="currentColor">
+              <polygon points="16,3 6,16 14,16 18,10 22,16 26,16" />
+              <polygon points="7,19 25,19 16,29" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold tracking-tight text-slate-800">ReagentLab Pro</div>
+            <div class="text-[11px] text-slate-500">Clinical Reagent QC & Inventory</div>
+          </div>
+        </div>
+
+        <!-- Month Picker & Quick Drawer Menu -->
+        <div class="flex items-center gap-2.5">
+          <div class="neu-inset px-3 py-1.5 flex items-center gap-1.5">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-600"></i>
+            <input type="month" id="global-month" onchange="refreshAllViews()"
+              class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none" />
+          </div>
+
+          <button type="button" onclick="exportAllCSV()" title="CSV ထုတ်မည်" class="neu-btn px-3 py-2 text-xs font-semibold hidden sm:inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-sky-600"></i>
+            <span>CSV</span>
+          </button>
+
+          <button type="button" onclick="openReportModal()" title="Report ထုတ်မည်" class="neu-btn px-3 py-2 text-xs font-semibold hidden sm:inline-flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i>
+            <span>Report</span>
+          </button>
+
+          <!-- Staggered 3-line Hamburger Menu (Matching Top-Right of Reference) -->
+          <button type="button" onclick="openSettingsModal()" title="Settings & Menu" class="neu-btn w-10 h-10 flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-slate-700" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="8" y1="12" x2="20" y2="12" />
+              <line x1="12" y1="18" x2="20" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bold Active Tab Title -->
+      <div class="pt-1">
+        <h1 id="page-main-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-800">
+          လစဉ် အကျဉ်းချုပ်
+        </h1>
+      </div>
+    </header>
+
+    <!-- FOLDER-TAB STYLE NAVIGATION + MAIN NEUMORPHIC SHEET -->
+    <div class="space-y-0">
+      <!-- Folder Tabs Row (Slanted Right Edge matching the reference UI) -->
+      <nav aria-label="Folder Tabs" class="folder-tabs-bar no-scrollbar no-print">
+        <button type="button" data-tab="summary" data-title="လစဉ် အကျဉ်းချုပ်" onclick="switchTab('summary')" class="folder-tab active">
+          <span>လစဉ် အကျဉ်းချုပ်</span>
+        </button>
+        <button type="button" data-tab="production" data-title="ထုတ်လုပ်မှု & QC Log" onclick="switchTab('production')" class="folder-tab">
+          <span>ထုတ်လုပ်မှု & QC Log</span>
+        </button>
+        <button type="button" data-tab="qc-detail" data-title="Batch & Item QC ဇယား" onclick="switchTab('qc-detail')" class="folder-tab">
+          <span>Batch & Item QC</span>
+        </button>
+        <button type="button" data-tab="stock" data-title="Master Stock လက်ကျန်" onclick="switchTab('stock')" class="folder-tab">
+          <span>Master Stock</span>
+        </button>
+        <button type="button" data-tab="transactions" data-title="နေ့စဉ် ယူသုံးမှု (In/Out)" onclick="switchTab('transactions')" class="folder-tab">
+          <span>နေ့စဉ် ယူသုံးမှု</span>
+        </button>
+        <button type="button" data-tab="packing" data-title="ထုပ်ပိုးပစ္စည်း (Packing)" onclick="switchTab('packing')" class="folder-tab">
+          <span>Packing</span>
+        </button>
+        <button type="button" data-tab="errors" data-title="Error ဖြေရှင်းမှု မှတ်တမ်း" onclick="switchTab('errors')" class="folder-tab">
+          <span>Error မှတ်တမ်း</span>
+        </button>
+        <button type="button" data-tab="parameters" data-title="Reagent SOP" onclick="switchTab('parameters')" class="folder-tab">
+          <span>Reagent SOP</span>
+        </button>
+        <button type="button" data-tab="manual" data-title="Reagent Manual" onclick="switchTab('manual')" class="folder-tab">
+          <span>Reagent Manual</span>
+        </button>
+      </nav>
+
+      <!-- MAIN ELEVATED SHEET CARD -->
+      <main class="neu-card p-5 sm:p-7 min-h-[480px] flex flex-col justify-between">
+
+        <!-- 1. EXECUTIVE SUMMARY TAB -->
+        <section id="tab-summary" class="tab-panel space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">လစဉ် စွမ်းဆောင်ရည် အကျဉ်းချုပ် (Executive KPIs)</h2>
+              <p class="text-xs text-slate-500">ထုတ်လုပ်မှုပမာဏ၊ QC Pass Rate၊ Reorder Stock နှင့် Error ဖြေရှင်းမှုများ</p>
+            </div>
+            <span id="summary-month-label" class="neu-card-sm px-3.5 py-1.5 text-xs font-bold text-sky-700"></span>
+          </div>
+
+          <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+          <div class="neu-divider"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="neu-card-sm p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Stock Reorder Alert (မှာယူရန် လိုအပ်မှု)</h3>
+                <span id="low-stock-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">0 Items</span>
+              </div>
+              <div id="summary-low-stock-list" class="text-sm"></div>
+            </div>
+
+            <div class="neu-card-sm p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">လတ်တလော Batch ထုတ်လုပ်မှုများ</h3>
+                <button type="button" onclick="switchTab('production')" class="text-xs font-bold text-sky-600 hover:underline cursor-pointer">အားလုံးကြည့်ရန် →</button>
+              </div>
+              <div id="summary-recent-batches" class="text-sm"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. PRODUCTION & QC LOG TAB -->
+        <section id="tab-production" class="tab-panel hidden space-y-5">
+          <div id="drawer-production" class="neu-card-sm p-5 space-y-4 no-print">
+            <div class="flex items-center justify-between">
+              <span id="prod-form-mode-badge" class="text-xs font-bold text-sky-700">ထုတ်လုပ်မှုနှင့် QC မှတ်တမ်း ထည့်သွင်းရန်</span>
+            </div>
+
+            <form id="form-production" class="space-y-4">
+              <input type="hidden" id="prod-edit-id" value="" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ရက်စွဲ (Date)</label>
+                  <input type="date" id="prod-date" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Batch Number</label>
+                  <input type="text" id="prod-batch" placeholder="B-2611-06" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+                </div>
+                <div class="relative">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">အုပ်စု</label>
+                  <div class="relative flex items-center">
+                    <input type="text" id="prod-category" autocomplete="off" placeholder="အုပ်စု ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                      onfocus="openCombo('prod-cat')" oninput="filterCombo('prod-cat')"
+                      class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                    <button type="button" onclick="toggleCombo('prod-cat')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                      <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <div id="combo-menu-prod-cat" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
+                </div>
+                <div class="relative">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+                  <div class="relative flex items-center">
+                    <input type="text" id="prod-reagent" autocomplete="off" placeholder="ပစ္စည်းအမည် ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                      onfocus="openCombo('item-name')" oninput="filterCombo('item-name')" onchange="syncItemNameInput('item-name')"
+                      class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                    <button type="button" onclick="toggleCombo('item-name')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                      <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <div id="combo-menu-item-name" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-56 overflow-y-auto py-1"></div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ထုတ်လုပ်သည့် အရေအတွက်</label>
+                  <input type="number" step="any" id="prod-qty" placeholder="100" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+                </div>
+                <div class="relative">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Unit (ယူနစ်)</label>
+                  <div class="relative flex items-center">
+                    <input type="text" id="prod-unit" autocomplete="off" value="ဗူး" required
+                      onfocus="openCombo('prod-unit')" oninput="filterCombo('prod-unit')"
+                      class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                    <button type="button" onclick="toggleCombo('prod-unit')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                      <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <div id="combo-menu-prod-unit" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">QC Status</label>
+                  <select id="prod-qc-status" class="neu-inset w-full px-3.5 py-2 text-sm font-semibold">
+                    <option value="Pass">Pass (အောင်မြင်)</option>
+                    <option value="Pending">Pending (စစ်ဆေးဆဲ)</option>
+                    <option value="Fail">Fail (မအောင်မြင်)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">မှတ်ချက်</label>
+                  <input type="text" id="prod-notes" placeholder="0.22 µm filter စစ်ပြီး" class="neu-inset w-full px-3.5 py-2 text-sm" />
+                </div>
+              </div>
+
+              <!-- QC Target / Range / Result 3-Box Repeater -->
+              <div class="p-3.5 rounded-2xl bg-[#e1e7ed]/70 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-700">QC Target / QC Range / Result</span>
+                  <button type="button" onclick="addProdQcRow()" class="neu-btn px-3 py-1 text-xs font-bold text-sky-700">
+                    + QC Box ၃ ခု ထပ်ထည့်မည်
+                  </button>
+                </div>
+                <div id="prod-qc-rows" class="space-y-2"></div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2.5">
+                <button type="button" id="prod-cancel-edit-btn" onclick="cancelEditProduction()" class="hidden neu-btn px-4 py-2 text-xs font-bold">
+                  ပယ်ဖျက်မည်
+                </button>
+                <button type="submit" id="prod-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                  <span>စာရင်းသွင်းမည်</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Filter & Table -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+              <div class="flex items-center gap-2 neu-inset px-3 py-1.5 text-xs">
+                <span class="text-slate-500">Start:</span>
+                <input type="date" id="prod-filter-start" onchange="renderProductionTable()" class="bg-transparent text-slate-700 focus:outline-none" />
+                <span class="text-slate-400">|</span>
+                <span class="text-slate-500">End:</span>
+                <input type="date" id="prod-filter-end" onchange="renderProductionTable()" class="bg-transparent text-slate-700 focus:outline-none" />
+                <button type="button" onclick="clearDateFilter('prod')" class="text-slate-400 hover:text-rose-600 px-1 cursor-pointer">&times;</button>
+              </div>
+              <input type="text" id="prod-search" oninput="renderProductionTable()" placeholder="Batch / ပစ္စည်းအမည် ရှာရန်..."
+                class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
+                    <th class="py-3 px-3">Date</th>
+                    <th class="py-3 px-3">Batch No. <span class="text-sky-500">▼</span></th>
+                    <th class="py-3 px-3">အုပ်စု</th>
+                    <th class="py-3 px-3">ပစ္စည်းအမည်</th>
+                    <th class="py-3 px-3">Qty</th>
+                    <th class="py-3 px-3">QC Target / Range / Result</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3">မှတ်ချက်</th>
+                    <th class="py-3 px-3 text-right">Info</th>
+                  </tr>
+                </thead>
+                <tbody id="production-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. BATCH & ITEM QC TABLE TAB -->
+        <section id="tab-qc-detail" class="tab-panel hidden space-y-5">
+          <div id="drawer-qc-detail" class="neu-card-sm p-5 space-y-4 no-print">
+            <div class="flex items-center justify-between">
+              <span id="qc-form-mode-badge" class="text-xs font-bold text-sky-700">Batch & Item QC စစ်ဆေးချက် ထည့်သွင်းရန်</span>
+            </div>
+
+            <form id="form-qc-detail" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <input type="hidden" id="qc-edit-id" value="" />
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ရက်စွဲ</label>
+                <input type="date" id="qc-date" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Batch Number</label>
+                <input type="text" id="qc-batch" placeholder="B-2611-05" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+              <div class="relative">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="qc-item" autocomplete="off" placeholder="ပစ္စည်းအမည် ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                    onfocus="openCombo('item-name-qc')" oninput="filterCombo('item-name-qc')"
+                    class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                  <button type="button" onclick="toggleCombo('item-name-qc')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="combo-menu-item-name-qc" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-56 overflow-y-auto py-1"></div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">QC Parameter</label>
+                <input type="text" id="qc-param" placeholder="pH / Blank" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">QC Target</label>
+                <input type="text" id="qc-target" placeholder="7.30 - 7.50" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">QC Result</label>
+                <input type="text" id="qc-result" placeholder="7.41" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Status</label>
+                <select id="qc-status" class="neu-inset w-full px-3.5 py-2 text-sm font-semibold">
+                  <option value="Pass">Pass</option>
+                  <option value="Fail">Fail</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">မှတ်ချက်</label>
+                <input type="text" id="qc-notes" placeholder="Cobas c-series" class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-4 flex items-center justify-end gap-2.5">
+                <button type="button" id="qc-cancel-edit-btn" onclick="cancelEditQc()" class="hidden neu-btn px-4 py-2 text-xs font-bold">ပယ်ဖျက်မည်</button>
+                <button type="submit" id="qc-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                  <span>စာရင်းသွင်းမည်</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+              <div class="flex items-center gap-2 neu-inset px-3 py-1.5 text-xs">
+                <span class="text-slate-500">Start:</span>
+                <input type="date" id="qc-filter-start" onchange="renderQcDetailTable()" class="bg-transparent text-slate-700 focus:outline-none" />
+                <span class="text-slate-400">|</span>
+                <span class="text-slate-500">End:</span>
+                <input type="date" id="qc-filter-end" onchange="renderQcDetailTable()" class="bg-transparent text-slate-700 focus:outline-none" />
+                <button type="button" onclick="clearDateFilter('qc')" class="text-slate-400 hover:text-rose-600 px-1 cursor-pointer">&times;</button>
+              </div>
+              <input type="text" id="qc-search" oninput="renderQcDetailTable()" placeholder="Batch / ပစ္စည်းအမည် ရှာရန်..."
+                class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
+                    <th class="py-3 px-3">Date</th>
+                    <th class="py-3 px-3">Batch <span class="text-sky-500">▼</span></th>
+                    <th class="py-3 px-3">ပစ္စည်းအမည်</th>
+                    <th class="py-3 px-3">Parameter</th>
+                    <th class="py-3 px-3">Target</th>
+                    <th class="py-3 px-3">Result</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3">မှတ်ချက်</th>
+                    <th class="py-3 px-3 text-right">Info</th>
+                  </tr>
+                </thead>
+                <tbody id="qc-detail-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. MASTER STOCK SUMMARY TAB -->
+        <section id="tab-stock" class="tab-panel hidden space-y-5">
+          <div id="drawer-stock" class="neu-card-sm p-5 space-y-4 no-print">
+            <span id="stock-form-mode-badge" class="text-xs font-bold text-sky-700">Master Stock ပစ္စည်း ထည့်သွင်း / ပြင်ဆင်ရန်</span>
+
+            <form id="form-master-item" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <input type="hidden" id="item-edit-id" value="" />
+              <div class="relative">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">အမျိုးအစား</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="item-cat" autocomplete="off" placeholder="အမျိုးအစား ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                    onfocus="openCombo('stock-cat')" oninput="filterCombo('stock-cat')"
+                    class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                  <button type="button" onclick="toggleCombo('stock-cat')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="combo-menu-stock-cat" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
+              </div>
+
+              <div class="relative">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="item-name" autocomplete="off" placeholder="ပစ္စည်းအမည် ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                    onfocus="openCombo('item-name-stock')" oninput="filterCombo('item-name-stock')" onchange="syncItemNameInput('item-name-stock')"
+                    class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                  <button type="button" onclick="toggleCombo('item-name-stock')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="combo-menu-item-name-stock" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Unit</label>
+                <input type="text" id="item-unit" placeholder="L, mL, pcs, ဗူး" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Opening</label>
+                <input type="number" step="any" id="item-opening" value="0" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Reorder Level</label>
+                <input type="number" step="any" id="item-reorder" value="10" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-3 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                <div class="flex-1">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Supplier / မှတ်ချက်</label>
+                  <input type="text" id="item-supplier" placeholder="Local Supplier" class="neu-inset w-full px-3.5 py-2 text-sm" />
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="stock-cancel-edit-btn" onclick="cancelEditMasterItem()" class="hidden neu-btn px-4 py-2 text-xs font-bold">ပယ်ဖျက်မည်</button>
+                  <button type="submit" id="stock-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>စာရင်းသွင်းမည်</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+              <select id="stock-filter-cat" onchange="renderStockTable()" class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm font-semibold">
+                <option value="ALL">အမျိုးအစား အားလုံး</option>
+              </select>
+              <input type="text" id="stock-search" oninput="renderStockTable()" placeholder="ပစ္စည်းအမည် ရှာရန်..."
+                class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
+                    <th class="py-3 px-3">Category</th>
+                    <th class="py-3 px-3">ပစ္စည်းအမည် <span class="text-sky-500">▼</span></th>
+                    <th class="py-3 px-3">Unit</th>
+                    <th class="py-3 px-3">Opening</th>
+                    <th class="py-3 px-3">In</th>
+                    <th class="py-3 px-3">Out</th>
+                    <th class="py-3 px-3">Closing</th>
+                    <th class="py-3 px-3">Reorder</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3 text-right">Info</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. DAILY STOCK IN/OUT USAGE LOG TAB -->
+        <section id="tab-transactions" class="tab-panel hidden space-y-5">
+          <div id="drawer-transactions" class="neu-card-sm p-5 space-y-4 no-print">
+            <span id="tx-form-mode-badge" class="text-xs font-bold text-sky-700">Stock အဝင် (IN) / ယူသုံးမှု (OUT) မှတ်တမ်းတင်ရန်</span>
+
+            <form id="form-transaction" class="space-y-3.5">
+              <input type="hidden" id="tx-edit-id" value="" />
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ရက်စွဲ</label>
+                  <input type="date" id="tx-date" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">In / Out</label>
+                  <select id="tx-type" class="neu-inset w-full px-3.5 py-2 text-sm font-bold">
+                    <option value="OUT">OUT (ယူသုံးမှု)</option>
+                    <option value="IN">IN (အသစ်ဝင်မှု)</option>
+                  </select>
+                </div>
+                <div class="md:col-span-6 relative">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Category</label>
+                  <div class="relative flex items-center">
+                    <input type="text" id="tx-category" autocomplete="off" placeholder="Category ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                      onfocus="openCombo('tx-cat')" oninput="filterCombo('tx-cat')"
+                      class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                    <button type="button" onclick="toggleCombo('tx-cat')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                      <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <div id="combo-menu-tx-cat" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                <div class="md:col-span-6 relative">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+                  <div class="relative flex items-center">
+                    <input type="text" id="tx-item-name" autocomplete="off" placeholder="ပစ္စည်းအမည် ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                      onfocus="openCombo('tx-item')" oninput="filterCombo('tx-item')" onchange="syncItemNameInput('tx-item')"
+                      class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                    <button type="button" onclick="toggleCombo('tx-item')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                      <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <div id="combo-menu-tx-item" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-56 overflow-y-auto py-1"></div>
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Quantity</label>
+                  <input type="number" step="any" min="0.0001" id="tx-qty" placeholder="50" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+                </div>
+                <div class="md:col-span-3 relative">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Unit</label>
+                  <div class="relative flex items-center">
+                    <input type="text" id="tx-unit" autocomplete="off" value="L" required
+                      onfocus="openCombo('tx-unit')" oninput="filterCombo('tx-unit')"
+                      class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                    <button type="button" onclick="toggleCombo('tx-unit')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                      <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <div id="combo-menu-tx-unit" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                <div class="flex-1">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ယူသုံးသည့် ရည်ရွယ်ချက် / Supplier</label>
+                  <input type="text" id="tx-purpose" placeholder="Batch အတွက် Dilute လုပ်ခြင်း (သို့) Local Supplier" class="neu-inset w-full px-3.5 py-2 text-sm" />
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <button type="button" id="tx-cancel-edit-btn" onclick="cancelEditTransaction()" class="hidden neu-btn px-4 py-2 text-xs font-bold">ပယ်ဖျက်မည်</button>
+                  <button type="submit" id="tx-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>စာရင်းသွင်းမည်</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" id="tx-filter-all" onclick="setTxTypeFilter('ALL')" class="neu-fab px-3.5 py-1.5 text-xs font-bold">All</button>
+                <button type="button" id="tx-filter-in" onclick="setTxTypeFilter('IN')" class="neu-btn px-3.5 py-1.5 text-xs font-bold">IN သီးသန့်</button>
+                <button type="button" id="tx-filter-out" onclick="setTxTypeFilter('OUT')" class="neu-btn px-3.5 py-1.5 text-xs font-bold">OUT သီးသန့်</button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 neu-inset px-3 py-1.5 text-xs">
+                  <span class="text-slate-500">Start:</span>
+                  <input type="date" id="tx-filter-start" onchange="renderTransactionsTable()" class="bg-transparent text-slate-700 focus:outline-none" />
+                  <span class="text-slate-400">|</span>
+                  <span class="text-slate-500">End:</span>
+                  <input type="date" id="tx-filter-end" onchange="renderTransactionsTable()" class="bg-transparent text-slate-700 focus:outline-none" />
+                  <button type="button" onclick="clearDateFilter('tx')" class="text-slate-400 hover:text-rose-600 px-1 cursor-pointer">&times;</button>
+                </div>
+                <input type="text" id="tx-search" oninput="renderTransactionsTable()" placeholder="Category / ပစ္စည်းအမည်"
+                  class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
+                    <th class="py-3 px-3">Date <span class="text-sky-500">▼</span></th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3">Category</th>
+                    <th class="py-3 px-3">ပစ္စည်းအမည်</th>
+                    <th class="py-3 px-3">Amount</th>
+                    <th class="py-3 px-3">ရည်ရွယ်ချက် / Supplier</th>
+                    <th class="py-3 px-3 text-right">Info</th>
+                  </tr>
+                </thead>
+                <tbody id="transactions-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. PACKING MATERIAL INVENTORY TAB -->
+        <section id="tab-packing" class="tab-panel hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">ထုပ်ပိုးပစ္စည်း လက်ကျန်စာရင်း (Local Packing Inventory)</h2>
+              <p class="text-xs text-slate-500">နေ့စဉ် ယူသုံးမှု (In/Out) မှတ်တမ်းနှင့် အလိုအလျောက် တိုက်ရိုက်ချိတ်ဆက်ထားပါသည်။</p>
+            </div>
+            <input type="text" id="packing-search" oninput="renderPackingTable()" placeholder="Bottle, Sticker, Box ရှာရန်..."
+              class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm no-print" />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
+                  <th class="py-3 px-3">ပစ္စည်းအမည် <span class="text-sky-500">▼</span></th>
+                  <th class="py-3 px-3">Unit</th>
+                  <th class="py-3 px-3">Opening</th>
+                  <th class="py-3 px-3">In</th>
+                  <th class="py-3 px-3">Out</th>
+                  <th class="py-3 px-3">Closing</th>
+                  <th class="py-3 px-3">Reorder</th>
+                  <th class="py-3 px-3">Order Qty</th>
+                  <th class="py-3 px-3">Supplier</th>
+                  <th class="py-3 px-3 text-right">Info</th>
+                </tr>
+              </thead>
+              <tbody id="packing-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. ERROR & TROUBLESHOOTING LOG TAB -->
+        <section id="tab-errors" class="tab-panel hidden space-y-5">
+          <div id="drawer-errors" class="neu-card-sm p-5 space-y-4 no-print">
+            <span id="err-form-mode-badge" class="text-xs font-bold text-sky-700">Reagent Error နှင့် ဖြေရှင်းမှု မှတ်တမ်းတင်ရန်</span>
+
+            <form id="form-error" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <input type="hidden" id="err-edit-id" value="" />
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ရက်စွဲ</label>
+                <input type="date" id="err-date" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">မြို့ (City)</label>
+                <input type="text" id="err-city" placeholder="ရန်ကုန် / မန္တလေး" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ဖြစ်ပွားသည့် နေရာ</label>
+                <input type="text" id="err-location" placeholder="EM7100 / Cobas c-series" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Reagent</label>
+                <input type="text" id="err-reagent" placeholder="5-Part Diluent" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Lot</label>
+                <input type="text" id="err-lot" placeholder="LOT-2611-01" class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Error</label>
+                <input type="text" id="err-code" placeholder="High Background" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Status</label>
+                <select id="err-status" class="neu-inset w-full px-3.5 py-2 text-sm font-semibold">
+                  <option value="Resolved">Resolved</option>
+                  <option value="Monitoring">Monitoring</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">အကြောင်းရင်း</label>
+                <input type="text" id="err-cause" placeholder="Micro-bubble" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                <div class="flex-1">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ဖြေရှင်းချက်</label>
+                  <input type="text" id="err-solution" placeholder="0.22 µm filter စစ်ထုတ်ခြင်း" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <button type="button" id="err-cancel-edit-btn" onclick="cancelEditError()" class="hidden neu-btn px-4 py-2 text-xs font-bold">ပယ်ဖျက်မည်</button>
+                  <button type="submit" id="err-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>စာရင်းသွင်းမည်</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+              <div class="flex items-center gap-1.5 neu-inset px-3 py-1.5 text-xs">
+                <span class="text-slate-500">Start:</span>
+                <input type="date" id="err-filter-start" onchange="renderErrorTable()" class="bg-transparent text-slate-700 focus:outline-none" />
+                <span class="text-slate-400">|</span>
+                <span class="text-slate-500">End:</span>
+                <input type="date" id="err-filter-end" onchange="renderErrorTable()" class="bg-transparent text-slate-700 focus:outline-none" />
+                <button type="button" onclick="clearDateFilter('err')" class="text-slate-400 hover:text-rose-600 px-1 cursor-pointer">&times;</button>
+              </div>
+              <input type="text" id="err-search" oninput="renderErrorTable()" placeholder="မြို့ / နေရာ / Reagent / Lot ရှာရန်..."
+                class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
+                    <th class="py-3 px-3">Date</th>
+                    <th class="py-3 px-3">မြို့</th>
+                    <th class="py-3 px-3">နေရာ</th>
+                    <th class="py-3 px-3">Reagent</th>
+                    <th class="py-3 px-3">Lot</th>
+                    <th class="py-3 px-3">Error</th>
+                    <th class="py-3 px-3">အကြောင်းရင်း</th>
+                    <th class="py-3 px-3">ဖြေရှင်းချက်</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3 text-right">Info</th>
+                  </tr>
+                </thead>
+                <tbody id="error-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. REAGENT SOP TAB -->
+        <section id="tab-parameters" class="tab-panel hidden space-y-5">
+          <div id="drawer-parameters" class="neu-card-sm p-5 space-y-4 no-print">
+            <span id="param-form-mode-badge" class="text-xs font-bold text-sky-700">Reagent SOP စံနှုန်း ထည့်သွင်းရန်</span>
+
+            <form id="form-parameter" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <input type="hidden" id="param-edit-id" value="" />
+              <div class="relative">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="param-name" autocomplete="off" placeholder="ပစ္စည်းအမည် ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                    onfocus="openCombo('item-name-sop')" oninput="filterCombo('item-name-sop')" onchange="syncItemNameInput('item-name-sop')"
+                    class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                  <button type="button" onclick="toggleCombo('item-name-sop')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="combo-menu-item-name-sop" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-56 overflow-y-auto py-1"></div>
+              </div>
+
+              <div class="relative">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Category</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="param-category" autocomplete="off" placeholder="Category ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                    onfocus="openCombo('sop-cat')" oninput="filterCombo('sop-cat')"
+                    class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                  <button type="button" onclick="toggleCombo('sop-cat')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="combo-menu-sop-cat" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Dilution</label>
+                <input type="text" id="param-dilution" placeholder="1:10 Concentrate + DI Water" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Filtration</label>
+                <input type="text" id="param-filtration" placeholder="0.22 µm filter" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Target pH</label>
+                <input type="text" id="param-ph" placeholder="7.30 - 7.50" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Density</label>
+                <input type="text" id="param-conductivity" placeholder="1.005 g/mL" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">QC Target</label>
+                <input type="text" id="param-qc-target" placeholder="Control ±5%" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Storage</label>
+                <input type="text" id="param-storage" placeholder="2°C - 8°C" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-4 flex items-center justify-end gap-2.5">
+                <button type="button" id="param-cancel-edit-btn" onclick="cancelEditParameter()" class="hidden neu-btn px-4 py-2 text-xs font-bold">ပယ်ဖျက်မည်</button>
+                <button type="submit" id="param-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                  <span>စာရင်းသွင်းမည်</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+              <button type="button" onclick="toggleSopSort()" class="neu-btn px-3.5 py-1.5 text-xs font-bold inline-flex items-center gap-1.5">
+                <i data-lucide="arrow-down-a-z" class="w-3.5 h-3.5 text-sky-600"></i>
+                <span id="sop-sort-label">A → Z Sort</span>
+              </button>
+              <input type="text" id="param-search" oninput="renderParametersTable()" placeholder="ပစ္စည်းအမည် ရှာရန်..."
+                class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
+                    <th class="py-3 px-3">ပစ္စည်းအမည် <span class="text-sky-500">▼</span></th>
+                    <th class="py-3 px-3">Category</th>
+                    <th class="py-3 px-3">Dilution</th>
+                    <th class="py-3 px-3">Filtration</th>
+                    <th class="py-3 px-3">Target pH</th>
+                    <th class="py-3 px-3">Density</th>
+                    <th class="py-3 px-3">QC Target</th>
+                    <th class="py-3 px-3">Storage</th>
+                    <th class="py-3 px-3 text-right">Info</th>
+                  </tr>
+                </thead>
+                <tbody id="parameters-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. REAGENT MANUAL TAB -->
+        <section id="tab-manual" class="tab-panel hidden space-y-5">
+          <div id="drawer-manual" class="neu-card-sm p-5 space-y-4 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="manual-form-mode-badge" class="text-xs font-bold text-sky-700">Reagent Manual Parameter ထည့်သွင်းရန်</span>
+              <button type="button" onclick="window.print()" class="neu-btn px-3.5 py-1.5 text-xs font-bold inline-flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-3.5 h-3.5 text-sky-600"></i>
+                <span>A4 Print</span>
+              </button>
+            </div>
+
+            <form id="form-manual" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <input type="hidden" id="manual-edit-id" value="" />
+
+              <div class="relative">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Batch</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="manual-batch" autocomplete="off" placeholder="ထုတ်လုပ်မှုမှ Batch ရွေးပါ..." required
+                    onfocus="openCombo('manual-batch')" oninput="filterCombo('manual-batch')"
+                    class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                  <button type="button" onclick="toggleCombo('manual-batch')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="combo-menu-manual-batch" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-56 overflow-y-auto py-1"></div>
+              </div>
+
+              <div class="relative">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="manual-reagent" autocomplete="off" placeholder="ပစ္စည်းအမည် ရွေးပါ..." required
+                    onfocus="openCombo('manual-reagent')" oninput="filterCombo('manual-reagent')"
+                    class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                  <button type="button" onclick="toggleCombo('manual-reagent')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="combo-menu-manual-reagent" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-56 overflow-y-auto py-1"></div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Reagent Method</label>
+                <input type="text" id="manual-method" placeholder="Enzymatic" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div class="relative">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Assay Type</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="manual-assay-type" autocomplete="off" placeholder="Assay Type..." required
+                    onfocus="openCombo('manual-assay')" oninput="filterCombo('manual-assay')"
+                    class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                  <button type="button" onclick="toggleCombo('manual-assay')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="combo-menu-manual-assay" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
+              </div>
+
+              <div class="relative">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Primary Wavelength</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="manual-primary-wl" autocomplete="off" placeholder="505 nm" required
+                    onfocus="openCombo('wl-primary')" oninput="filterCombo('wl-primary')"
+                    class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                  <button type="button" onclick="toggleCombo('wl-primary')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="combo-menu-wl-primary" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
+              </div>
+
+              <div class="relative">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Sec Wavelength</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="manual-sec-wl" autocomplete="off" placeholder="570 nm"
+                    onfocus="openCombo('wl-sec')" oninput="filterCombo('wl-sec')"
+                    class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                  <button type="button" onclick="toggleCombo('wl-sec')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="combo-menu-wl-sec" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Start Point</label>
+                <input type="text" id="manual-start-point" placeholder="10" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">End Point</label>
+                <input type="text" id="manual-end-point" placeholder="25" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Sample Volume</label>
+                <input type="text" id="manual-sample-vol" placeholder="10 µL" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">R1 Volume</label>
+                <input type="text" id="manual-r1-vol" placeholder="240 µL" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">R2 Volume</label>
+                <input type="text" id="manual-r2-vol" placeholder="60 µL" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div class="relative">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Blank Type</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="manual-blank-type" autocomplete="off" placeholder="Blank Type..." required
+                    onfocus="openCombo('manual-blank')" oninput="filterCombo('manual-blank')"
+                    class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                  <button type="button" onclick="toggleCombo('manual-blank')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="combo-menu-manual-blank" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Factor</label>
+                <input type="text" id="manual-factor" placeholder="1.00" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+              </div>
+
+              <div class="relative">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Calibration Type</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="manual-cal-type" autocomplete="off" placeholder="Calibration Type..." required
+                    onfocus="openCombo('manual-cal')" oninput="filterCombo('manual-cal')"
+                    class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                  <button type="button" onclick="toggleCombo('manual-cal')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div id="combo-menu-manual-cal" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
+              </div>
+
+              <div class="sm:col-span-2 flex items-end justify-end gap-2.5">
+                <button type="button" id="manual-cancel-edit-btn" onclick="cancelEditManual()" class="hidden neu-btn px-4 py-2 text-xs font-bold">ပယ်ဖျက်မည်</button>
+                <button type="submit" id="manual-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                  <span>စာရင်းသွင်းမည်</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex justify-end no-print">
+              <input type="text" id="manual-search" oninput="renderManualTable()" placeholder="Batch, ပစ္စည်းအမည်, Method ရှာရန်..."
+                class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
+                    <th class="py-2.5 px-2">Batch</th>
+                    <th class="py-2.5 px-2">ပစ္စည်းအမည်</th>
+                    <th class="py-2.5 px-2">Method</th>
+                    <th class="py-2.5 px-2">Assay</th>
+                    <th class="py-2.5 px-2">1st WL</th>
+                    <th class="py-2.5 px-2">2nd WL</th>
+                    <th class="py-2.5 px-2">Start</th>
+                    <th class="py-2.5 px-2">End</th>
+                    <th class="py-2.5 px-2">Sample</th>
+                    <th class="py-2.5 px-2">R1</th>
+                    <th class="py-2.5 px-2">R2</th>
+                    <th class="py-2.5 px-2">Blank</th>
+                    <th class="py-2.5 px-2">Factor</th>
+                    <th class="py-2.5 px-2">Cal Type</th>
+                    <th class="py-2.5 px-2 text-right no-print">Info</th>
+                  </tr>
+                </thead>
+                <tbody id="manual-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="hidden fixed top-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-xl"></div>
+
+  <!-- Packing Edit Modal -->
+  <div id="packing-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="neu-card max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-800">ထုပ်ပိုးပစ္စည်း ပြင်ဆင်ရန်</h3>
+        <button type="button" onclick="closePackingEditModal()" class="neu-btn w-8 h-8 flex items-center justify-center font-bold">&times;</button>
+      </div>
+      <form id="form-edit-packing-modal" class="space-y-3">
+        <input type="hidden" id="pack-edit-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+          <input type="text" id="pack-edit-name" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Unit</label>
+            <input type="text" id="pack-edit-unit" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Reorder Level</label>
+            <input type="number" step="any" id="pack-edit-reorder" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Supplier / မှတ်ချက်</label>
+          <input type="text" id="pack-edit-supplier" class="neu-inset w-full px-3.5 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closePackingEditModal()" class="neu-btn px-4 py-2 text-xs font-bold">ပိတ်မည်</button>
+          <button type="submit" class="neu-fab px-5 py-2 text-xs font-bold">သိမ်းမည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="neu-card max-w-2xl w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">Monthly Summary Report &amp; Export (A4)</h3>
+          <p class="text-[11px] text-slate-500">A4 Size Format ဖြင့် Print ထုတ်ယူခြင်း၊ CSV / HTML / Copy ပြုလုပ်ခြင်း</p>
+        </div>
+        <button type="button" onclick="closeReportModal()" class="neu-btn w-8 h-8 flex items-center justify-center font-bold">&times;</button>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <button type="button" onclick="printA4Report()" class="neu-fab px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>A4 Print</span>
+        </button>
+        <button type="button" onclick="exportAllCSV()" class="neu-btn px-4 py-2 text-xs font-bold">CSV ဒေါင်းလုဒ်</button>
+        <button type="button" onclick="downloadHtmlReport()" class="neu-btn px-4 py-2 text-xs font-bold">HTML Report သိမ်းမည်</button>
+        <button type="button" onclick="copyReportText()" class="neu-btn px-4 py-2 text-xs font-bold">Copy ကူးယူမည်</button>
+      </div>
+      <textarea id="report-preview-box" rows="11" readonly class="neu-inset w-full p-3.5 text-xs font-mono text-slate-700"></textarea>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="neu-card max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-800">Settings — Data Backup, Import & Clear</h3>
+        <button type="button" onclick="closeSettingsModal()" class="neu-btn w-8 h-8 flex items-center justify-center font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500">လကုန်တိုင်း Backup ဖိုင် (.json) သိမ်းဆည်းထားပြီး လိုအပ်ပါက ပြန်လည် Import လုပ်ခြင်း သို့မဟုတ် All Clear ဖြင့် ဒေတာအားလုံး ရှင်းလင်းခြင်း ပြုလုပ်နိုင်ပါသည်။</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" onclick="exportJsonBackup()" class="neu-fab flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span>Backup Export (.json)</span>
+        </button>
+
+        <label class="neu-btn flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold">
+          <i data-lucide="upload" class="w-4 h-4 text-sky-600"></i>
+          <span>Backup Import (.json)</span>
+          <input type="file" id="import-backup-file" accept=".json,application/json" onchange="handleImportBackup(event)" class="hidden" />
+        </label>
+      </div>
+
+      <div class="neu-divider"></div>
+
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-rose-600">All Clear (လစဉ် ဒေတာအားလုံး ရှင်းလင်းရန်)</div>
+            <div class="text-[11px] text-slate-500">Backup သိမ်းပြီးမှသာ All Clear ပြုလုပ်ပါ။</div>
+          </div>
+          <button type="button" id="all-clear-step1-btn" onclick="prepareAllClear()" class="neu-btn px-3.5 py-2 text-xs font-bold text-rose-600">
+            All Clear
+          </button>
+        </div>
+        <div id="all-clear-confirm-box" class="hidden flex items-center justify-between neu-inset p-3">
+          <span class="text-xs font-bold text-rose-700">မှတ်တမ်းအားလုံး ဖျက်ပစ်ရန် သေချာပါသလား?</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="cancelAllClear()" class="neu-btn px-3 py-1 text-xs font-bold">မဖျက်ပါ</button>
+            <button type="button" onclick="executeAllClear()" class="px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer">အတည်ပြု ဖျက်မည်</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'reagentlab_pro_v1';
+
+    const DEFAULT_PRODUCTION_CATEGORIES = ['Clinical Chemistry', 'Haematology', 'ISE / Electrolyte', 'Buffer / Diluent'];
+    const DEFAULT_PRODUCTION_UNITS = ['ဗူး', 'စုံ', 'L', 'mL'];
+    const DEFAULT_TX_UNITS = ['L', 'mL', 'g', 'pcs', 'ဗူး', 'စုံ', 'ခု', 'ပုံး'];
+    const DEFAULT_STOCK_CATEGORIES = ['Concentrate / Reagent', 'Filtration / Lab', 'Packing (Local)'];
+    const DEFAULT_ITEM_NAMES = [
+      'Creatinine Enzymatic R1 Concentrate',
+      'Creatinine Enzymatic R2 Concentrate',
+      '5-Part Diluent Concentrate',
+      'Diff Lyse',
+      'LH Lyse',
+      'ISE Standard A & B',
+      '0.22 µm Filter Paper',
+      '10-inch 0.2 µm Cartridge',
+      'Reagent Bottles',
+      'Haematology Containers',
+      'Product Stickers / Labels',
+      'Packaging Boxes'
+    ];
+    const DEFAULT_WAVELENGTHS = ['340 nm', '405 nm', '505 nm', '546 nm', '570 nm', '600 nm', 'None'];
+    const DEFAULT_ASSAY_TYPES = ['End Point', 'Kinetic', 'Fixed Time', 'Two Point'];
+    const DEFAULT_BLANK_TYPES = ['Reagent Blank', 'Water Blank', 'Sample Blank', 'None'];
+    const DEFAULT_CAL_TYPES = ['1-Point', 'Multi-Point', 'Linear', 'Factor'];
+
+    function createInitialData() {
+      const monthPrefix = new Date().toISOString().slice(0, 7);
+      const d1 = `${monthPrefix}-05`;
+      const d2 = `${monthPrefix}-12`;
+      return {
+        productionCategories: [...DEFAULT_PRODUCTION_CATEGORIES],
+        productionUnits: [...DEFAULT_PRODUCTION_UNITS],
+        txUnits: [...DEFAULT_TX_UNITS],
+        stockCategories: [...DEFAULT_STOCK_CATEGORIES],
+        itemNames: [...DEFAULT_ITEM_NAMES],
+        wavelengthOptions: [...DEFAULT_WAVELENGTHS],
+        assayTypes: [...DEFAULT_ASSAY_TYPES],
+        blankTypes: [...DEFAULT_BLANK_TYPES],
+        calTypes: [...DEFAULT_CAL_TYPES],
+        productionLogs: [
+          {
+            id: 'p-1',
+            date: d1,
+            batch: 'B-2611-05',
+            category: 'Clinical Chemistry',
+            reagent: 'Creatinine Enzymatic R1 Concentrate',
+            qty: 250,
+            unit: 'ဗူး',
+            qcStatus: 'Pass',
+            notes: '0.22 µm filter စစ်ပြီး',
+            qcChecks: [{ target: 'Abs < 0.05', range: '0.00 - 0.05', result: '0.02' }]
+          },
+          {
+            id: 'p-2',
+            date: d2,
+            batch: 'H-2611-03',
+            category: 'Haematology',
+            reagent: '5-Part Diluent Concentrate',
+            qty: 60,
+            unit: 'စုံ',
+            qcStatus: 'Pass',
+            notes: '10-inch cartridge filtered',
+            qcChecks: [{ target: 'BG < 0.2', range: '0.00 - 0.20', result: '0.11' }]
+          }
+        ],
+        qcDetails: [
+          {
+            id: 'q-1',
+            date: d1,
+            batch: 'B-2611-05',
+            item: 'Creatinine Enzymatic R1 Concentrate',
+            param: 'pH / Blank',
+            target: 'pH 7.30 - 7.50, Blank < 0.05',
+            result: 'pH 7.41, Blank 0.02',
+            status: 'Pass',
+            notes: 'Cobas c-series'
+          }
+        ],
+        masterItems: [
+          { id: 'm-1', category: 'Concentrate / Reagent', name: 'Creatinine Enzymatic R1 Concentrate', unit: 'L', opening: 120, reorder: 30, supplier: 'Main Lab' },
+          { id: 'm-2', category: 'Concentrate / Reagent', name: '5-Part Diluent Concentrate', unit: 'L', opening: 200, reorder: 50, supplier: 'Main Lab' },
+          { id: 'm-3', category: 'Filtration / Lab', name: '0.22 µm Filter Paper', unit: 'pcs', opening: 80, reorder: 25, supplier: 'Lab Supply' },
+          { id: 'm-4', category: 'Packing (Local)', name: 'Reagent Bottles', unit: 'ဗူး', opening: 500, reorder: 200, supplier: 'Local Bottle Co.' },
+          { id: 'm-5', category: 'Packing (Local)', name: 'Product Stickers / Labels', unit: 'ခု', opening: 600, reorder: 250, supplier: 'Local Print' }
+        ],
+        transactions: [
+          { id: 't-1', date: d1, type: 'OUT', category: 'Concentrate / Reagent', itemName: 'Creatinine Enzymatic R1 Concentrate', qty: 15, unit: 'L', purpose: 'Batch B-2611-05 Dilution' },
+          { id: 't-2', date: d1, type: 'OUT', category: 'Packing (Local)', itemName: 'Reagent Bottles', qty: 250, unit: 'ဗူး', purpose: 'Batch B-2611-05 Packing' },
+          { id: 't-3', date: d2, type: 'IN', category: 'Packing (Local)', itemName: 'Product Stickers / Labels', qty: 300, unit: 'ခု', purpose: 'Local Print Supplier' }
+        ],
+        errorLogs: [
+          {
+            id: 'e-1',
+            date: d1,
+            city: 'ရန်ကုန်',
+            location: 'Lab Room A / Cobas c-series',
+            reagent: 'Creatinine Enzymatic R1 Concentrate',
+            lot: 'LOT-2611-05',
+            code: 'High Blank',
+            cause: 'Micro-bubble in line',
+            solution: '0.22 µm filter ထပ်မံစစ်ထုတ်ပြီး Prime ပြန်လုပ်ခြင်း',
+            status: 'Resolved'
+          }
+        ],
+        parameters: [
+          {
+            id: 's-1',
+            name: 'Creatinine Enzymatic R1 Concentrate',
+            category: 'Clinical Chemistry',
+            dilution: '1:10 Concentrate + DI Water',
+            filtration: '0.22 µm filter + 10-inch cartridge',
+            ph: '7.30 - 7.50',
+            conductivity: '1.005 g/mL',
+            qcTarget: 'Control ±5%, Blank < 0.05',
+            storage: '2°C - 8°C Dark Bottle'
+          }
+        ],
+        manuals: [
+          {
+            id: 'mn-1',
+            batch: 'B-2611-05',
+            reagent: 'Creatinine Enzymatic R1 Concentrate',
+            method: 'Enzymatic',
+            assayType: 'End Point',
+            primaryWl: '505 nm',
+            secWl: '570 nm',
+            startPoint: '10',
+            endPoint: '25',
+            sampleVol: '10 µL',
+            r1Vol: '240 µL',
+            r2Vol: '60 µL',
+            blankType: 'Reagent Blank',
+            factor: '1.00',
+            calType: 'Multi-Point'
+          }
+        ]
+      };
+    }
+
+    let appData = loadData();
+    let txTypeFilter = 'ALL';
+    let sopSortAsc = true;
+    let currentTab = 'summary';
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialData();
+        const parsed = JSON.parse(raw);
+        const base = createInitialData();
+        return {
+          ...base,
+          ...parsed,
+          productionCategories: Array.isArray(parsed.productionCategories) ? parsed.productionCategories : base.productionCategories,
+          productionUnits: Array.isArray(parsed.productionUnits) ? parsed.productionUnits : base.productionUnits,
+          txUnits: Array.isArray(parsed.txUnits) ? parsed.txUnits : base.txUnits,
+          stockCategories: Array.isArray(parsed.stockCategories) ? parsed.stockCategories : base.stockCategories,
+          itemNames: Array.isArray(parsed.itemNames) ? parsed.itemNames : base.itemNames,
+          wavelengthOptions: Array.isArray(parsed.wavelengthOptions) ? parsed.wavelengthOptions : base.wavelengthOptions,
+          assayTypes: Array.isArray(parsed.assayTypes) ? parsed.assayTypes : base.assayTypes,
+          blankTypes: Array.isArray(parsed.blankTypes) ? parsed.blankTypes : base.blankTypes,
+          calTypes: Array.isArray(parsed.calTypes) ? parsed.calTypes : base.calTypes,
+          productionLogs: Array.isArray(parsed.productionLogs) ? parsed.productionLogs : [],
+          qcDetails: Array.isArray(parsed.qcDetails) ? parsed.qcDetails : [],
+          masterItems: Array.isArray(parsed.masterItems) ? parsed.masterItems : [],
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+          errorLogs: Array.isArray(parsed.errorLogs) ? parsed.errorLogs : [],
+          parameters: Array.isArray(parsed.parameters) ? parsed.parameters : [],
+          manuals: Array.isArray(parsed.manuals) ? parsed.manuals : []
+        };
+      } catch (err) {
+        return createInitialData();
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
+    }
+
+    function registerItemName(name) {
+      const trimmed = (name || '').trim();
+      if (!trimmed) return;
+      if (!Array.isArray(appData.itemNames)) appData.itemNames = [];
+      const existingIndex = appData.itemNames.findIndex(x => x.trim().toLowerCase() === trimmed.toLowerCase());
+      if (existingIndex === -1) {
+        appData.itemNames.push(trimmed);
+      } else {
+        // Normalize casing/spelling to the canonical existing item name to avoid duplicate drift
+        appData.itemNames[existingIndex] = appData.itemNames[existingIndex].trim();
+        return appData.itemNames[existingIndex];
+      }
+      return trimmed;
+    }
+
+    function getCanonicalItemName(name) {
+      const trimmed = (name || '').trim();
+      if (!trimmed) return '';
+      const found = (appData.itemNames || []).find(x => x.trim().toLowerCase() === trimmed.toLowerCase());
+      return found ? found.trim() : trimmed;
+    }
+
+    function applyLinkedItemMetadata(val, sourceType = '') {
+      const canonical = getCanonicalItemName(val);
+      if (!canonical) return;
+
+      const master = (appData.masterItems || []).find(m => (m.name || '').trim().toLowerCase() === canonical.toLowerCase());
+      const sop = (appData.parameters || []).find(p => (p.name || '').trim().toLowerCase() === canonical.toLowerCase());
+
+      if (sourceType === 'tx-item') {
+        const catEl = document.getElementById('tx-category');
+        const unitEl = document.getElementById('tx-unit');
+        if (catEl && master && master.category) catEl.value = master.category;
+        if (unitEl && master && master.unit) unitEl.value = master.unit;
+      } else if (sourceType === 'item-name') {
+        const catEl = document.getElementById('prod-category');
+        if (catEl && !catEl.value.trim()) {
+          if (master && master.category) {
+            const mappedCat = appData.productionCategories.find(c => c.toLowerCase().includes(master.category.toLowerCase().split('/')[0].trim()));
+            if (mappedCat) catEl.value = mappedCat;
+          } else if (sop && sop.category && appData.productionCategories.includes(sop.category)) {
+            catEl.value = sop.category;
+          }
+        }
+      } else if (sourceType === 'item-name-stock') {
+        const catEl = document.getElementById('item-cat');
+        const unitEl = document.getElementById('item-unit');
+        if (master) {
+          if (catEl && master.category) catEl.value = master.category;
+          if (unitEl && master.unit) unitEl.value = master.unit;
+        }
+      } else if (sourceType === 'item-name-sop') {
+        const catEl = document.getElementById('param-category');
+        if (catEl && sop && sop.category) catEl.value = sop.category;
+      }
+    }
+
+    function syncItemNameInput(type) {
+      const input = getComboInputEl(type);
+      if (!input) return;
+      const trimmed = input.value.trim();
+      if (!trimmed) return;
+      const canonical = registerItemName(trimmed);
+      input.value = canonical;
+      applyLinkedItemMetadata(canonical, type);
+      saveData();
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      let activeTitle = 'လစဉ် အကျဉ်းချုပ်';
+      document.querySelectorAll('.folder-tab').forEach(btn => {
+        const isMatch = btn.dataset.tab === tabId;
+        btn.classList.toggle('active', isMatch);
+        if (isMatch && btn.dataset.title) activeTitle = btn.dataset.title;
+      });
+
+      const titleEl = document.getElementById('page-main-title');
+      if (titleEl) titleEl.textContent = activeTitle;
+
+      refreshAllViews();
+    }
+
+    function toggleActiveFormDrawer() {
+      if (currentTab === 'summary' || currentTab === 'packing') {
+        switchTab('transactions');
+        return;
+      }
+      const drawer = document.getElementById(`drawer-${currentTab}`);
+      if (drawer) {
+        drawer.classList.toggle('hidden');
+        if (!drawer.classList.contains('hidden')) {
+          drawer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    function focusActiveSearch() {
+      const map = {
+        'production': 'prod-search',
+        'qc-detail': 'qc-search',
+        'stock': 'stock-search',
+        'transactions': 'tx-search',
+        'packing': 'packing-search',
+        'errors': 'err-search',
+        'parameters': 'param-search',
+        'manual': 'manual-search'
+      };
+      const targetId = map[currentTab];
+      if (!targetId) {
+        switchTab('stock');
+        setTimeout(() => document.getElementById('stock-search')?.focus(), 100);
+        return;
+      }
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.focus();
+      }
+    }
+
+    function getSelectedMonth() {
+      return document.getElementById('global-month')?.value || new Date().toISOString().slice(0, 7);
+    }
+
+    function matchesMonth(dateStr, monthStr) {
+      if (!monthStr) return true;
+      return String(dateStr || '').startsWith(monthStr);
+    }
+
+    function matchesDateRange(dateStr, startStr, endStr) {
+      if (!dateStr) return true;
+      if (startStr && dateStr < startStr) return false;
+      if (endStr && dateStr > endStr) return false;
+      return true;
+    }
+
+    function clearDateFilter(prefix) {
+      const s = document.getElementById(`${prefix}-filter-start`);
+      const e = document.getElementById(`${prefix}-filter-end`);
+      if (s) s.value = '';
+      if (e) e.value = '';
+      if (prefix === 'prod') renderProductionTable();
+      if (prefix === 'qc') renderQcDetailTable();
+      if (prefix === 'tx') renderTransactionsTable();
+      if (prefix === 'err') renderErrorTable();
+    }
+
+    // Combobox Helpers
+    function openCombo(type) {
+      filterCombo(type);
+    }
+
+    function toggleCombo(type) {
+      const menu = document.getElementById(`combo-menu-${type}`);
+      if (!menu) return;
+      const isHidden = menu.classList.contains('hidden');
+      closeAllCombos();
+      if (isHidden) {
+        renderComboOptions(type, '');
+        menu.classList.remove('hidden');
+      }
+    }
+
+    function closeAllCombos() {
+      document.querySelectorAll('[id^="combo-menu-"]').forEach(el => el.classList.add('hidden'));
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.relative')) closeAllCombos();
+    });
+
+    function getComboInputEl(type) {
+      const map = {
+        'prod-cat': 'prod-category',
+        'sop-cat': 'param-category',
+        'prod-unit': 'prod-unit',
+        'tx-unit': 'tx-unit',
+        'stock-cat': 'item-cat',
+        'tx-cat': 'tx-category',
+        'tx-item': 'tx-item-name',
+        'item-name': 'prod-reagent',
+        'item-name-qc': 'qc-item',
+        'item-name-stock': 'item-name',
+        'item-name-sop': 'param-name',
+        'manual-batch': 'manual-batch',
+        'manual-reagent': 'manual-reagent',
+        'manual-assay': 'manual-assay-type',
+        'wl-primary': 'manual-primary-wl',
+        'wl-sec': 'manual-sec-wl',
+        'manual-blank': 'manual-blank-type',
+        'manual-cal': 'manual-cal-type'
+      };
+      return document.getElementById(map[type]);
+    }
+
+    function filterCombo(type) {
+      const menu = document.getElementById(`combo-menu-${type}`);
+      const input = getComboInputEl(type);
+      if (!menu) return;
+      renderComboOptions(type, input ? input.value : '');
+      menu.classList.remove('hidden');
+    }
+
+    function getEligibleManualBatches(excludeManualId = '') {
+      const usedBatches = new Set(
+        (appData.manuals || [])
+          .filter(m => m.id !== excludeManualId)
+          .map(m => (m.batch || '').trim().toLowerCase())
+      );
+      const fromProd = (appData.productionLogs || [])
+        .map(p => (p.batch || '').trim())
+        .filter(Boolean);
+      return Array.from(new Set(fromProd)).filter(b => !usedBatches.has(b.toLowerCase()));
+    }
+
+    function getEligibleManualPairs(excludeManualId = '', batchFilter = '') {
+      const usedKeys = new Set(
+        (appData.manuals || [])
+          .filter(m => m.id !== excludeManualId)
+          .map(m => `${(m.batch || '').trim().toLowerCase()}||${(m.reagent || '').trim().toLowerCase()}`)
+      );
+      const bLower = (batchFilter || '').trim().toLowerCase();
+      return (appData.productionLogs || [])
+        .map(p => ({ batch: (p.batch || '').trim(), reagent: (p.reagent || '').trim() }))
+        .filter(p => p.batch && p.reagent)
+        .filter(p => !bLower || p.batch.toLowerCase() === bLower)
+        .filter(p => !usedKeys.has(`${p.batch.toLowerCase()}||${p.reagent.toLowerCase()}`));
+    }
+
+    function renderComboOptions(type, query = '') {
+      const menu = document.getElementById(`combo-menu-${type}`);
+      if (!menu) return;
+      const q = (query || '').trim().toLowerCase();
+
+      if (type === 'prod-cat' || type === 'sop-cat') return renderOptionListCombo(menu, type, appData.productionCategories, q, 'Category');
+      if (type === 'prod-unit') return renderOptionListCombo(menu, type, appData.productionUnits, q, 'Unit');
+      if (type === 'tx-unit') return renderOptionListCombo(menu, type, appData.txUnits, q, 'Unit');
+      if (type === 'stock-cat' || type === 'tx-cat') return renderOptionListCombo(menu, type, appData.stockCategories, q, 'Category');
+      if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'tx-item'].includes(type)) {
+        return renderOptionListCombo(menu, type, appData.itemNames, q, 'ပစ္စည်းအမည်');
+      }
+      if (type === 'manual-batch') {
+        const editId = document.getElementById('manual-edit-id')?.value || '';
+        const batches = getEligibleManualBatches(editId).filter(b => !q || b.toLowerCase().includes(q));
+        if (!batches.length) {
+          menu.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">ထုတ်လုပ်မှု Tab မှ ရွေးချယ်နိုင်သော Batch မရှိပါ</div>`;
+          return;
+        }
+        menu.innerHTML = batches.map(b => `
+          <div class="flex items-center justify-between px-3 py-2 text-sm text-slate-700 hover:bg-sky-50 hover:text-sky-700 cursor-pointer"
+               onmousedown="event.preventDefault(); selectComboValue('manual-batch', '${escapeAttr(b)}')">
+            <span class="truncate font-bold">${escapeHtml(b)}</span>
+          </div>
+        `).join('');
+        return;
+      }
+      if (type === 'manual-reagent') {
+        const editId = document.getElementById('manual-edit-id')?.value || '';
+        const batchVal = document.getElementById('manual-batch')?.value || '';
+        const pairs = getEligibleManualPairs(editId, batchVal);
+        const uniqueReagents = Array.from(new Set(pairs.map(p => p.reagent))).filter(r => !q || r.toLowerCase().includes(q));
+        if (!uniqueReagents.length) {
+          menu.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">ရွေးချယ်နိုင်သော ပစ္စည်းအမည် မရှိပါ</div>`;
+          return;
+        }
+        menu.innerHTML = uniqueReagents.map(r => `
+          <div class="flex items-center justify-between px-3 py-2 text-sm text-slate-700 hover:bg-sky-50 hover:text-sky-700 cursor-pointer"
+               onmousedown="event.preventDefault(); selectComboValue('manual-reagent', '${escapeAttr(r)}')">
+            <span class="truncate">${escapeHtml(r)}</span>
+          </div>
+        `).join('');
+        return;
+      }
+      if (type === 'manual-assay') return renderOptionListCombo(menu, type, appData.assayTypes, q, 'Assay Type');
+      if (type === 'wl-primary' || type === 'wl-sec') return renderOptionListCombo(menu, type, appData.wavelengthOptions, q, 'Wavelength');
+      if (type === 'manual-blank') return renderOptionListCombo(menu, type, appData.blankTypes, q, 'Blank Type');
+      if (type === 'manual-cal') return renderOptionListCombo(menu, type, appData.calTypes, q, 'Calibration Type');
+    }
+
+    function renderOptionListCombo(menu, type, list, q, label) {
+      const filtered = (list || []).filter(item => !q || item.toLowerCase().includes(q));
+      if (!filtered.length) {
+        menu.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">ရိုက်ထည့်ထားသော ${label} ကို Save လျှင် စာရင်းထဲ ထည့်ပေးပါမည်</div>`;
+        return;
+      }
+      menu.innerHTML = filtered.map(item => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-sky-50 hover:text-sky-700 cursor-pointer"
+             onmousedown="event.preventDefault(); selectComboValue('${type}', '${escapeAttr(item)}')">
+          <span class="truncate">${escapeHtml(item)}</span>
+          <button type="button" title="စာရင်းမှ ဖျက်ရန်"
+                  onmousedown="event.preventDefault(); event.stopPropagation(); deleteComboItem('${type}', '${escapeAttr(item)}')"
+                  class="text-slate-400 hover:text-rose-600 font-bold text-xs px-1.5 py-0.5 rounded hover:bg-rose-50 transition cursor-pointer">
+            &times;
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function selectComboValue(type, val) {
+      const input = getComboInputEl(type);
+      let finalVal = val;
+
+      if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'tx-item'].includes(type)) {
+        finalVal = registerItemName(val);
+      }
+      if (input) input.value = finalVal;
+
+      if ((type === 'prod-cat' || type === 'sop-cat') && !appData.productionCategories.includes(finalVal)) appData.productionCategories.push(finalVal);
+      if (type === 'prod-unit' && !appData.productionUnits.includes(finalVal)) appData.productionUnits.push(finalVal);
+      if (type === 'tx-unit' && !appData.txUnits.includes(finalVal)) appData.txUnits.push(finalVal);
+      if ((type === 'stock-cat' || type === 'tx-cat') && !appData.stockCategories.includes(finalVal)) appData.stockCategories.push(finalVal);
+      if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'tx-item'].includes(type)) {
+        applyLinkedItemMetadata(finalVal, type);
+      }
+      if (type === 'manual-batch') {
+        const editId = document.getElementById('manual-edit-id')?.value || '';
+        const pairs = getEligibleManualPairs(editId, val);
+        const reagentEl = document.getElementById('manual-reagent');
+        if (pairs.length === 1 && reagentEl && !reagentEl.value.trim()) reagentEl.value = pairs[0].reagent;
+      }
+      if (type === 'manual-reagent') {
+        const editId = document.getElementById('manual-edit-id')?.value || '';
+        const batchEl = document.getElementById('manual-batch');
+        if (batchEl && !batchEl.value.trim()) {
+          const match = getEligibleManualPairs(editId, '').find(p => p.reagent === val);
+          if (match) batchEl.value = match.batch;
+        }
+      }
+      if (type === 'manual-assay' && !appData.assayTypes.includes(val)) appData.assayTypes.push(val);
+      if ((type === 'wl-primary' || type === 'wl-sec') && !appData.wavelengthOptions.includes(val)) appData.wavelengthOptions.push(val);
+      if (type === 'manual-blank' && !appData.blankTypes.includes(val)) appData.blankTypes.push(val);
+      if (type === 'manual-cal' && !appData.calTypes.includes(val)) appData.calTypes.push(val);
+
+      saveData();
+      closeAllCombos();
+    }
+
+    function deleteComboItem(type, val) {
+      if (type === 'prod-cat' || type === 'sop-cat') appData.productionCategories = appData.productionCategories.filter(x => x !== val);
+      else if (type === 'prod-unit') appData.productionUnits = appData.productionUnits.filter(x => x !== val);
+      else if (type === 'tx-unit') appData.txUnits = appData.txUnits.filter(x => x !== val);
+      else if (type === 'stock-cat' || type === 'tx-cat') appData.stockCategories = appData.stockCategories.filter(x => x !== val);
+      else if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'tx-item'].includes(type)) {
+        appData.itemNames = appData.itemNames.filter(x => x !== val);
+      } else if (type === 'manual-assay') appData.assayTypes = appData.assayTypes.filter(x => x !== val);
+      else if (type === 'wl-primary' || type === 'wl-sec') appData.wavelengthOptions = appData.wavelengthOptions.filter(x => x !== val);
+      else if (type === 'manual-blank') appData.blankTypes = appData.blankTypes.filter(x => x !== val);
+      else if (type === 'manual-cal') appData.calTypes = appData.calTypes.filter(x => x !== val);
+
+      saveData();
+      filterCombo(type);
+    }
+
+    // Production QC Repeater
+    function addProdQcRow(data = { target: '', range: '', result: '' }) {
+      const container = document.getElementById('prod-qc-rows');
+      if (!container) return;
+      const idx = container.children.length + 1;
+      const div = document.createElement('div');
+      div.className = 'prod-qc-row grid grid-cols-1 sm:grid-cols-11 gap-2 items-center';
+      div.innerHTML = `
+        <div class="sm:col-span-3">
+          <input type="text" placeholder="QC Target #${idx}" value="${escapeHtml(data.target || '')}" class="qc-row-target neu-inset w-full px-3 py-1.5 text-xs sm:text-sm" />
+        </div>
+        <div class="sm:col-span-4">
+          <input type="text" placeholder="QC Range #${idx}" value="${escapeHtml(data.range || '')}" class="qc-row-range neu-inset w-full px-3 py-1.5 text-xs sm:text-sm" />
+        </div>
+        <div class="sm:col-span-3">
+          <input type="text" placeholder="Result #${idx}" value="${escapeHtml(data.result || '')}" class="qc-row-result neu-inset w-full px-3 py-1.5 text-xs sm:text-sm" />
+        </div>
+        <div class="sm:col-span-1 flex justify-end">
+          <button type="button" onclick="removeProdQcRow(this)" class="neu-btn px-2.5 py-1 text-xs font-bold text-rose-600">&times;</button>
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    function removeProdQcRow(btn) {
+      const container = document.getElementById('prod-qc-rows');
+      if (!container) return;
+      if (container.children.length <= 1) {
+        const row = btn.closest('.prod-qc-row');
+        if (row) row.querySelectorAll('input').forEach(i => (i.value = ''));
+        return;
+      }
+      btn.closest('.prod-qc-row')?.remove();
+    }
+
+    function resetProdQcRows(rows = [{ target: '', range: '', result: '' }]) {
+      const container = document.getElementById('prod-qc-rows');
+      if (!container) return;
+      container.innerHTML = '';
+      (rows && rows.length ? rows : [{ target: '', range: '', result: '' }]).forEach(r => addProdQcRow(r));
+    }
+
+    function collectProdQcRows() {
+      const rows = [];
+      document.querySelectorAll('#prod-qc-rows .prod-qc-row').forEach(row => {
+        const target = row.querySelector('.qc-row-target')?.value.trim() || '';
+        const range = row.querySelector('.qc-row-range')?.value.trim() || '';
+        const result = row.querySelector('.qc-row-result')?.value.trim() || '';
+        if (target || range || result) rows.push({ target, range, result });
+      });
+      return rows;
+    }
+
+    // Form Handlers
+    document.getElementById('form-production').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('prod-edit-id').value;
+      const date = document.getElementById('prod-date').value;
+      const batch = document.getElementById('prod-batch').value.trim();
+      const category = document.getElementById('prod-category').value.trim();
+      const reagent = document.getElementById('prod-reagent').value.trim();
+      const qty = parseFloat(document.getElementById('prod-qty').value) || 0;
+      const unit = document.getElementById('prod-unit').value.trim() || 'ဗူး';
+      const qcStatus = document.getElementById('prod-qc-status').value;
+      const notes = document.getElementById('prod-notes').value.trim();
+      const qcChecks = collectProdQcRows();
+
+      if (!appData.productionCategories.includes(category)) appData.productionCategories.push(category);
+      if (!appData.productionUnits.includes(unit)) appData.productionUnits.push(unit);
+      const canonicalReagent = registerItemName(reagent);
+
+      if (editId) {
+        const idx = appData.productionLogs.findIndex(p => p.id === editId);
+        if (idx !== -1) appData.productionLogs[idx] = { ...appData.productionLogs[idx], date, batch, category, reagent: canonicalReagent, qty, unit, qcStatus, notes, qcChecks };
+        showToast('ထုတ်လုပ်မှု မှတ်တမ်း ပြင်ဆင်ပြီးပါပြီ');
+      } else {
+        appData.productionLogs.unshift({ id: 'p-' + Date.now(), date, batch, category, reagent: canonicalReagent, qty, unit, qcStatus, notes, qcChecks });
+        showToast('ထုတ်လုပ်မှု မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ');
+      }
+
+      saveData();
+      cancelEditProduction();
+      refreshAllViews();
+    });
+
+    function editProduction(id) {
+      const item = appData.productionLogs.find(p => p.id === id);
+      if (!item) return;
+      document.getElementById('drawer-production')?.classList.remove('hidden');
+      document.getElementById('prod-edit-id').value = item.id;
+      document.getElementById('prod-date').value = item.date;
+      document.getElementById('prod-batch').value = item.batch;
+      document.getElementById('prod-category').value = item.category;
+      document.getElementById('prod-reagent').value = item.reagent;
+      document.getElementById('prod-qty').value = item.qty;
+      document.getElementById('prod-unit').value = item.unit;
+      document.getElementById('prod-qc-status').value = item.qcStatus;
+      document.getElementById('prod-notes').value = item.notes || '';
+      resetProdQcRows(item.qcChecks || []);
+      document.getElementById('prod-form-mode-badge').textContent = 'မှတ်တမ်း ပြင်ဆင်နေသည်';
+      document.getElementById('prod-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('form-production').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditProduction() {
+      document.getElementById('prod-edit-id').value = '';
+      document.getElementById('prod-batch').value = '';
+      document.getElementById('prod-reagent').value = '';
+      document.getElementById('prod-qty').value = '';
+      document.getElementById('prod-notes').value = '';
+      resetProdQcRows([{ target: '', range: '', result: '' }]);
+      document.getElementById('prod-form-mode-badge').textContent = 'ထုတ်လုပ်မှုနှင့် QC မှတ်တမ်း ထည့်သွင်းရန်';
+      document.getElementById('prod-cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteProduction(id) {
+      appData.productionLogs = appData.productionLogs.filter(p => p.id !== id);
+      saveData();
+      refreshAllViews();
+      showToast('ဖျက်လိုက်ပါပြီ');
+    }
+
+    document.getElementById('form-qc-detail').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('qc-edit-id').value;
+      const date = document.getElementById('qc-date').value;
+      const batch = document.getElementById('qc-batch').value.trim();
+      const item = document.getElementById('qc-item').value.trim();
+      const param = document.getElementById('qc-param').value.trim();
+      const target = document.getElementById('qc-target').value.trim();
+      const result = document.getElementById('qc-result').value.trim();
+      const status = document.getElementById('qc-status').value;
+      const notes = document.getElementById('qc-notes').value.trim();
+      const canonicalItem = registerItemName(item);
+
+      if (editId) {
+        const idx = appData.qcDetails.findIndex(q => q.id === editId);
+        if (idx !== -1) appData.qcDetails[idx] = { ...appData.qcDetails[idx], date, batch, item: canonicalItem, param, target, result, status, notes };
+        showToast('QC မှတ်တမ်း ပြင်ဆင်ပြီးပါပြီ');
+      } else {
+        appData.qcDetails.unshift({ id: 'q-' + Date.now(), date, batch, item: canonicalItem, param, target, result, status, notes });
+        showToast('QC မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ');
+      }
+
+      saveData();
+      cancelEditQc();
+      refreshAllViews();
+    });
+
+    function editQcDetail(id) {
+      const q = appData.qcDetails.find(x => x.id === id);
+      if (!q) return;
+      document.getElementById('drawer-qc-detail')?.classList.remove('hidden');
+      document.getElementById('qc-edit-id').value = q.id;
+      document.getElementById('qc-date').value = q.date;
+      document.getElementById('qc-batch').value = q.batch;
+      document.getElementById('qc-item').value = q.item;
+      document.getElementById('qc-param').value = q.param;
+      document.getElementById('qc-target').value = q.target;
+      document.getElementById('qc-result').value = q.result;
+      document.getElementById('qc-status').value = q.status;
+      document.getElementById('qc-notes').value = q.notes || '';
+      document.getElementById('qc-form-mode-badge').textContent = 'QC ပြင်ဆင်နေသည်';
+      document.getElementById('qc-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('form-qc-detail').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditQc() {
+      document.getElementById('qc-edit-id').value = '';
+      ['qc-batch', 'qc-item', 'qc-param', 'qc-target', 'qc-result', 'qc-notes'].forEach(id => (document.getElementById(id).value = ''));
+      document.getElementById('qc-form-mode-badge').textContent = 'Batch & Item QC စစ်ဆေးချက် ထည့်သွင်းရန်';
+      document.getElementById('qc-cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteQcDetail(id) {
+      appData.qcDetails = appData.qcDetails.filter(q => q.id !== id);
+      saveData();
+      refreshAllViews();
+      showToast('ဖျက်လိုက်ပါပြီ');
+    }
+
+    function computeItemStock(item) {
+      let stockIn = 0;
+      let stockOut = 0;
+      (appData.transactions || []).forEach(tx => {
+        if ((tx.itemName || '').trim().toLowerCase() === (item.name || '').trim().toLowerCase()) {
+          const q = parseFloat(tx.qty) || 0;
+          if (tx.type === 'IN') stockIn += q;
+          else stockOut += q;
+        }
+      });
+      const opening = parseFloat(item.opening) || 0;
+      const closing = opening + stockIn - stockOut;
+      const reorder = parseFloat(item.reorder) || 0;
+      const isLow = closing <= reorder;
+      const orderQty = isLow ? Math.max(reorder * 2 - closing, reorder) : 0;
+      return { opening, stockIn, stockOut, closing, reorder, isLow, orderQty };
+    }
+
+    document.getElementById('form-master-item').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('item-edit-id').value;
+      const category = document.getElementById('item-cat').value.trim();
+      const name = document.getElementById('item-name').value.trim();
+      const unit = document.getElementById('item-unit').value.trim();
+      const opening = parseFloat(document.getElementById('item-opening').value) || 0;
+      const reorder = parseFloat(document.getElementById('item-reorder').value) || 0;
+      const supplier = document.getElementById('item-supplier').value.trim();
+
+      if (!appData.stockCategories.includes(category)) appData.stockCategories.push(category);
+      registerItemName(name);
+
+      if (editId) {
+        const idx = appData.masterItems.findIndex(m => m.id === editId);
+        if (idx !== -1) appData.masterItems[idx] = { ...appData.masterItems[idx], category, name, unit, opening, reorder, supplier };
+        showToast('Master Stock ပြင်ဆင်ပြီးပါပြီ');
+      } else {
+        appData.masterItems.unshift({ id: 'm-' + Date.now(), category, name, unit, opening, reorder, supplier });
+        showToast('Master Stock ထည့်သွင်းပြီးပါပြီ');
+      }
+
+      saveData();
+      cancelEditMasterItem();
+      refreshAllViews();
+    });
+
+    function editMasterItem(id) {
+      const m = appData.masterItems.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('drawer-stock')?.classList.remove('hidden');
+      document.getElementById('item-edit-id').value = m.id;
+      document.getElementById('item-cat').value = m.category;
+      document.getElementById('item-name').value = m.name;
+      document.getElementById('item-unit').value = m.unit;
+      document.getElementById('item-opening').value = m.opening;
+      document.getElementById('item-reorder').value = m.reorder;
+      document.getElementById('item-supplier').value = m.supplier || '';
+      document.getElementById('stock-form-mode-badge').textContent = 'ပစ္စည်း ပြင်ဆင်နေသည်';
+      document.getElementById('stock-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('form-master-item').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditMasterItem() {
+      document.getElementById('item-edit-id').value = '';
+      document.getElementById('item-name').value = '';
+      document.getElementById('item-opening').value = '0';
+      document.getElementById('item-reorder').value = '10';
+      document.getElementById('item-supplier').value = '';
+      document.getElementById('stock-form-mode-badge').textContent = 'Master Stock ပစ္စည်း ထည့်သွင်း / ပြင်ဆင်ရန်';
+      document.getElementById('stock-cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteMasterItem(id) {
+      appData.masterItems = appData.masterItems.filter(m => m.id !== id);
+      saveData();
+      refreshAllViews();
+      showToast('ဖျက်လိုက်ပါပြီ');
+    }
+
+    document.getElementById('form-transaction').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('tx-edit-id').value;
+      const date = document.getElementById('tx-date').value;
+      const type = document.getElementById('tx-type').value;
+      const category = document.getElementById('tx-category').value.trim();
+      const itemName = document.getElementById('tx-item-name').value.trim();
+      const qty = parseFloat(document.getElementById('tx-qty').value) || 0;
+      const unit = document.getElementById('tx-unit').value.trim() || 'L';
+      const purpose = document.getElementById('tx-purpose').value.trim();
+
+      if (!appData.stockCategories.includes(category)) appData.stockCategories.push(category);
+      if (!appData.txUnits.includes(unit)) appData.txUnits.push(unit);
+      const canonicalItemName = registerItemName(itemName);
+
+      const existingMaster = appData.masterItems.find(m => m.name.trim().toLowerCase() === canonicalItemName.toLowerCase());
+      if (!existingMaster) {
+        appData.masterItems.push({
+          id: 'm-' + Date.now() + '-' + Math.floor(Math.random() * 100),
+          category: category || 'Concentrate / Reagent',
+          name: canonicalItemName,
+          unit,
+          opening: 0,
+          reorder: category.toLowerCase().includes('packing') ? 100 : 10,
+          supplier: purpose || 'Auto-synced'
+        });
+      }
+
+      if (editId) {
+        const idx = appData.transactions.findIndex(t => t.id === editId);
+        if (idx !== -1) appData.transactions[idx] = { ...appData.transactions[idx], date, type, category, itemName: canonicalItemName, qty, unit, purpose };
+        showToast('In / Out ပြင်ဆင်ပြီးပါပြီ');
+      } else {
+        appData.transactions.unshift({ id: 't-' + Date.now(), date, type, category, itemName: canonicalItemName, qty, unit, purpose });
+        showToast('In / Out သိမ်းဆည်းပြီးပါပြီ');
+      }
+
+      saveData();
+      cancelEditTransaction();
+      refreshAllViews();
+    });
+
+    function editTransaction(id) {
+      const tx = appData.transactions.find(t => t.id === id);
+      if (!tx) return;
+      document.getElementById('drawer-transactions')?.classList.remove('hidden');
+      document.getElementById('tx-edit-id').value = tx.id;
+      document.getElementById('tx-date').value = tx.date;
+      document.getElementById('tx-type').value = tx.type;
+      document.getElementById('tx-category').value = tx.category;
+      document.getElementById('tx-item-name').value = tx.itemName;
+      document.getElementById('tx-qty').value = tx.qty;
+      document.getElementById('tx-unit').value = tx.unit;
+      document.getElementById('tx-purpose').value = tx.purpose || '';
+      document.getElementById('tx-form-mode-badge').textContent = 'In / Out ပြင်ဆင်နေသည်';
+      document.getElementById('tx-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('form-transaction').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditTransaction() {
+      document.getElementById('tx-edit-id').value = '';
+      document.getElementById('tx-item-name').value = '';
+      document.getElementById('tx-qty').value = '';
+      document.getElementById('tx-purpose').value = '';
+      document.getElementById('tx-form-mode-badge').textContent = 'Stock အဝင် (IN) / ယူသုံးမှု (OUT) မှတ်တမ်းတင်ရန်';
+      document.getElementById('tx-cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteTransaction(id) {
+      appData.transactions = appData.transactions.filter(t => t.id !== id);
+      saveData();
+      refreshAllViews();
+      showToast('ဖျက်လိုက်ပါပြီ');
+    }
+
+    function setTxTypeFilter(type) {
+      txTypeFilter = type;
+      const allBtn = document.getElementById('tx-filter-all');
+      const inBtn = document.getElementById('tx-filter-in');
+      const outBtn = document.getElementById('tx-filter-out');
+      [allBtn, inBtn, outBtn].forEach(b => {
+        if (b) b.className = 'neu-btn px-3.5 py-1.5 text-xs font-bold';
+      });
+      const activeBtn = type === 'ALL' ? allBtn : type === 'IN' ? inBtn : outBtn;
+      if (activeBtn) activeBtn.className = 'neu-fab px-3.5 py-1.5 text-xs font-bold';
+      renderTransactionsTable();
+    }
+
+    function openPackingEditModal(id) {
+      const item = appData.masterItems.find(m => m.id === id);
+      if (!item) return;
+      document.getElementById('pack-edit-id').value = item.id;
+      document.getElementById('pack-edit-name').value = item.name;
+      document.getElementById('pack-edit-unit').value = item.unit;
+      document.getElementById('pack-edit-reorder').value = item.reorder;
+      document.getElementById('pack-edit-supplier').value = item.supplier || '';
+      document.getElementById('packing-edit-modal').classList.remove('hidden');
+    }
+
+    function closePackingEditModal() {
+      document.getElementById('packing-edit-modal').classList.add('hidden');
+    }
+
+    document.getElementById('form-edit-packing-modal').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('pack-edit-id').value;
+      const idx = appData.masterItems.findIndex(m => m.id === id);
+      if (idx !== -1) {
+        const newName = document.getElementById('pack-edit-name').value.trim();
+        appData.masterItems[idx].name = newName;
+        appData.masterItems[idx].unit = document.getElementById('pack-edit-unit').value.trim();
+        appData.masterItems[idx].reorder = parseFloat(document.getElementById('pack-edit-reorder').value) || 0;
+        appData.masterItems[idx].supplier = document.getElementById('pack-edit-supplier').value.trim();
+        registerItemName(newName);
+        saveData();
+        refreshAllViews();
+        showToast('သိမ်းဆည်းပြီးပါပြီ');
+      }
+      closePackingEditModal();
+    });
+
+    document.getElementById('form-error').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('err-edit-id').value;
+      const date = document.getElementById('err-date').value;
+      const city = document.getElementById('err-city').value.trim();
+      const location = document.getElementById('err-location').value.trim();
+      const reagent = document.getElementById('err-reagent').value.trim();
+      const lot = document.getElementById('err-lot').value.trim();
+      const code = document.getElementById('err-code').value.trim();
+      const status = document.getElementById('err-status').value;
+      const cause = document.getElementById('err-cause').value.trim();
+      const solution = document.getElementById('err-solution').value.trim();
+      registerItemName(reagent);
+
+      if (editId) {
+        const idx = appData.errorLogs.findIndex(x => x.id === editId);
+        if (idx !== -1) appData.errorLogs[idx] = { ...appData.errorLogs[idx], date, city, location, reagent, lot, code, status, cause, solution };
+        showToast('Error မှတ်တမ်း ပြင်ဆင်ပြီးပါပြီ');
+      } else {
+        appData.errorLogs.unshift({ id: 'e-' + Date.now(), date, city, location, reagent, lot, code, status, cause, solution });
+        showToast('Error မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ');
+      }
+
+      saveData();
+      cancelEditError();
+      refreshAllViews();
+    });
+
+    function editErrorLog(id) {
+      const e = appData.errorLogs.find(x => x.id === id);
+      if (!e) return;
+      document.getElementById('drawer-errors')?.classList.remove('hidden');
+      document.getElementById('err-edit-id').value = e.id;
+      document.getElementById('err-date').value = e.date;
+      document.getElementById('err-city').value = e.city || '';
+      document.getElementById('err-location').value = e.location || '';
+      document.getElementById('err-reagent').value = e.reagent || '';
+      document.getElementById('err-lot').value = e.lot || '';
+      document.getElementById('err-code').value = e.code || '';
+      document.getElementById('err-status').value = e.status || 'Resolved';
+      document.getElementById('err-cause').value = e.cause || '';
+      document.getElementById('err-solution').value = e.solution || '';
+      document.getElementById('err-form-mode-badge').textContent = 'Error ပြင်ဆင်နေသည်';
+      document.getElementById('err-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('form-error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditError() {
+      document.getElementById('err-edit-id').value = '';
+      ['err-city', 'err-location', 'err-reagent', 'err-lot', 'err-code', 'err-cause', 'err-solution'].forEach(id => (document.getElementById(id).value = ''));
+      document.getElementById('err-form-mode-badge').textContent = 'Reagent Error နှင့် ဖြေရှင်းမှု မှတ်တမ်းတင်ရန်';
+      document.getElementById('err-cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteErrorLog(id) {
+      appData.errorLogs = appData.errorLogs.filter(x => x.id !== id);
+      saveData();
+      refreshAllViews();
+      showToast('ဖျက်လိုက်ပါပြီ');
+    }
+
+    document.getElementById('form-parameter').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('param-edit-id').value;
+      const name = document.getElementById('param-name').value.trim();
+      const category = document.getElementById('param-category').value.trim();
+      const dilution = document.getElementById('param-dilution').value.trim();
+      const filtration = document.getElementById('param-filtration').value.trim();
+      const ph = document.getElementById('param-ph').value.trim();
+      const conductivity = document.getElementById('param-conductivity').value.trim();
+      const qcTarget = document.getElementById('param-qc-target').value.trim();
+      const storage = document.getElementById('param-storage').value.trim();
+      if (category && !appData.productionCategories.includes(category)) appData.productionCategories.push(category);
+      const canonicalName = registerItemName(name);
+
+      if (editId) {
+        const idx = appData.parameters.findIndex(p => p.id === editId);
+        if (idx !== -1) appData.parameters[idx] = { ...appData.parameters[idx], name: canonicalName, category, dilution, filtration, ph, conductivity, qcTarget, storage };
+        showToast('Reagent SOP ပြင်ဆင်ပြီးပါပြီ');
+      } else {
+        appData.parameters.unshift({ id: 's-' + Date.now(), name: canonicalName, category, dilution, filtration, ph, conductivity, qcTarget, storage });
+        showToast('Reagent SOP သိမ်းဆည်းပြီးပါပြီ');
+      }
+
+      saveData();
+      cancelEditParameter();
+      refreshAllViews();
+    });
+
+    function editParameter(id) {
+      const p = appData.parameters.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('drawer-parameters')?.classList.remove('hidden');
+      document.getElementById('param-edit-id').value = p.id;
+      document.getElementById('param-name').value = p.name;
+      document.getElementById('param-category').value = p.category;
+      document.getElementById('param-dilution').value = p.dilution;
+      document.getElementById('param-filtration').value = p.filtration;
+      document.getElementById('param-ph').value = p.ph;
+      document.getElementById('param-conductivity').value = p.conductivity;
+      document.getElementById('param-qc-target').value = p.qcTarget;
+      document.getElementById('param-storage').value = p.storage;
+      document.getElementById('param-form-mode-badge').textContent = 'SOP ပြင်ဆင်နေသည်';
+      document.getElementById('param-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('form-parameter').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditParameter() {
+      document.getElementById('param-edit-id').value = '';
+      ['param-name', 'param-category', 'param-dilution', 'param-filtration', 'param-ph', 'param-conductivity', 'param-qc-target', 'param-storage'].forEach(id => (document.getElementById(id).value = ''));
+      document.getElementById('param-form-mode-badge').textContent = 'Reagent SOP စံနှုန်း ထည့်သွင်းရန်';
+      document.getElementById('param-cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteParameter(id) {
+      appData.parameters = appData.parameters.filter(p => p.id !== id);
+      saveData();
+      refreshAllViews();
+      showToast('ဖျက်လိုက်ပါပြီ');
+    }
+
+    function selectSopForQc(id) {
+      const sop = appData.parameters.find(x => x.id === id);
+      if (!sop) return;
+
+      switchTab('qc-detail');
+      cancelEditQc();
+
+      const today = new Date().toISOString().slice(0, 10);
+      const dateEl = document.getElementById('qc-date');
+      if (dateEl && !dateEl.value) dateEl.value = today;
+
+      const itemEl = document.getElementById('qc-item');
+      const paramEl = document.getElementById('qc-param');
+      const targetEl = document.getElementById('qc-target');
+      const batchEl = document.getElementById('qc-batch');
+
+      if (itemEl) itemEl.value = sop.name || '';
+      if (paramEl) paramEl.value = 'pH / Density / QC';
+
+      const targetParts = [];
+      if (sop.ph) targetParts.push(`pH ${sop.ph}`);
+      if (sop.conductivity) targetParts.push(`Density ${sop.conductivity}`);
+      if (sop.qcTarget) targetParts.push(sop.qcTarget);
+      if (targetEl) targetEl.value = targetParts.join(', ');
+
+      const matchingProd = (appData.productionLogs || []).find(
+        p => (p.reagent || '').trim().toLowerCase() === (sop.name || '').trim().toLowerCase()
+      );
+      if (batchEl && matchingProd && matchingProd.batch) {
+        batchEl.value = matchingProd.batch;
+      }
+
+      const drawer = document.getElementById('drawer-qc-detail');
+      if (drawer) {
+        drawer.classList.remove('hidden');
+        drawer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      if (batchEl && !batchEl.value) batchEl.focus();
+      else document.getElementById('qc-result')?.focus();
+
+      showToast(`"${sop.name}" SOP မှ QC စစ်ဆေးချက်သို့ Auto-fill ဖြည့်ပြီးပါပြီ`);
+    }
+
+    function toggleSopSort() {
+      sopSortAsc = !sopSortAsc;
+      document.getElementById('sop-sort-label').textContent = sopSortAsc ? 'A → Z Sort' : 'Z → A Sort';
+      renderParametersTable();
+    }
+
+    document.getElementById('form-manual').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('manual-edit-id').value;
+      const batch = document.getElementById('manual-batch').value.trim();
+      const reagent = document.getElementById('manual-reagent').value.trim();
+      const method = document.getElementById('manual-method').value.trim();
+      const assayType = document.getElementById('manual-assay-type').value.trim();
+      const primaryWl = document.getElementById('manual-primary-wl').value.trim();
+      const secWl = document.getElementById('manual-sec-wl').value.trim();
+      const startPoint = document.getElementById('manual-start-point').value.trim();
+      const endPoint = document.getElementById('manual-end-point').value.trim();
+      const sampleVol = document.getElementById('manual-sample-vol').value.trim();
+      const r1Vol = document.getElementById('manual-r1-vol').value.trim();
+      const r2Vol = document.getElementById('manual-r2-vol').value.trim();
+      const blankType = document.getElementById('manual-blank-type').value.trim();
+      const factor = document.getElementById('manual-factor').value.trim();
+      const calType = document.getElementById('manual-cal-type').value.trim();
+
+      const existsInProduction = (appData.productionLogs || []).some(
+        p => (p.batch || '').trim().toLowerCase() === batch.toLowerCase() &&
+             (p.reagent || '').trim().toLowerCase() === reagent.toLowerCase()
+      );
+      if (!existsInProduction) {
+        showToast('ထုတ်လုပ်မှု Tab တွင် အသစ်ထည့်သွင်းထားသော Batch နှင့် ပစ္စည်းအမည်ကိုသာ ရွေးချယ်နိုင်ပါသည်');
+        return;
+      }
+
+      const duplicate = (appData.manuals || []).some(
+        m => m.id !== editId &&
+             ((m.batch || '').trim().toLowerCase() === batch.toLowerCase() ||
+              ((m.batch || '').trim().toLowerCase() === batch.toLowerCase() && (m.reagent || '').trim().toLowerCase() === reagent.toLowerCase()))
+      );
+      if (duplicate) {
+        showToast('ဤ Batch / ပစ္စည်းအတွက် Reagent Manual ထည့်ပြီးသား ဖြစ်ပါသည် (Edit ဖြင့် ပြန်ပြင်နိုင်ပါသည်)');
+        return;
+      }
+
+      if (!appData.assayTypes.includes(assayType)) appData.assayTypes.push(assayType);
+      if (primaryWl && !appData.wavelengthOptions.includes(primaryWl)) appData.wavelengthOptions.push(primaryWl);
+      if (secWl && !appData.wavelengthOptions.includes(secWl)) appData.wavelengthOptions.push(secWl);
+      if (!appData.blankTypes.includes(blankType)) appData.blankTypes.push(blankType);
+      if (!appData.calTypes.includes(calType)) appData.calTypes.push(calType);
+
+      if (editId) {
+        const idx = appData.manuals.findIndex(m => m.id === editId);
+        if (idx !== -1) {
+          appData.manuals[idx] = {
+            ...appData.manuals[idx],
+            batch, reagent, method, assayType, primaryWl, secWl,
+            startPoint, endPoint, sampleVol, r1Vol, r2Vol, blankType, factor, calType
+          };
+        }
+        showToast('Reagent Manual ပြင်ဆင်ပြီးပါပြီ');
+      } else {
+        appData.manuals.unshift({
+          id: 'mn-' + Date.now(),
+          batch, reagent, method, assayType, primaryWl, secWl,
+          startPoint, endPoint, sampleVol, r1Vol, r2Vol, blankType, factor, calType
+        });
+        showToast('Reagent Manual သိမ်းဆည်းပြီးပါပြီ');
+      }
+
+      saveData();
+      cancelEditManual();
+      refreshAllViews();
+    });
+
+    function editManual(id) {
+      const m = appData.manuals.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('drawer-manual')?.classList.remove('hidden');
+      document.getElementById('manual-edit-id').value = m.id;
+      document.getElementById('manual-batch').value = m.batch;
+      document.getElementById('manual-reagent').value = m.reagent;
+      document.getElementById('manual-method').value = m.method;
+      document.getElementById('manual-assay-type').value = m.assayType;
+      document.getElementById('manual-primary-wl').value = m.primaryWl;
+      document.getElementById('manual-sec-wl').value = m.secWl || '';
+      document.getElementById('manual-start-point').value = m.startPoint;
+      document.getElementById('manual-end-point').value = m.endPoint;
+      document.getElementById('manual-sample-vol').value = m.sampleVol;
+      document.getElementById('manual-r1-vol').value = m.r1Vol;
+      document.getElementById('manual-r2-vol').value = m.r2Vol;
+      document.getElementById('manual-blank-type').value = m.blankType;
+      document.getElementById('manual-factor').value = m.factor;
+      document.getElementById('manual-cal-type').value = m.calType;
+      document.getElementById('manual-form-mode-badge').textContent = 'Manual ပြင်ဆင်နေသည်';
+      document.getElementById('manual-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('form-manual').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditManual() {
+      document.getElementById('manual-edit-id').value = '';
+      ['manual-batch', 'manual-reagent', 'manual-method', 'manual-assay-type', 'manual-primary-wl',
+       'manual-sec-wl', 'manual-start-point', 'manual-end-point', 'manual-sample-vol', 'manual-r1-vol',
+       'manual-r2-vol', 'manual-blank-type', 'manual-factor', 'manual-cal-type'].forEach(id => (document.getElementById(id).value = ''));
+      document.getElementById('manual-form-mode-badge').textContent = 'Reagent Manual Parameter ထည့်သွင်းရန်';
+      document.getElementById('manual-cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteManual(id) {
+      appData.manuals = appData.manuals.filter(m => m.id !== id);
+      saveData();
+      refreshAllViews();
+      showToast('ဖျက်လိုက်ပါပြီ');
+    }
+
+    // Render Functions
+    function renderSummary() {
+      const month = getSelectedMonth();
+      const label = document.getElementById('summary-month-label');
+      if (label) label.textContent = `Month: ${month}`;
+
+      const monthProds = appData.productionLogs.filter(p => matchesMonth(p.date, month));
+      const totalProdQty = monthProds.reduce((sum, p) => sum + (parseFloat(p.qty) || 0), 0);
+
+      const monthQcs = appData.qcDetails.filter(q => matchesMonth(q.date, month));
+      const passQcs = monthQcs.filter(q => q.status === 'Pass').length;
+      const qcRate = monthQcs.length ? Math.round((passQcs / monthQcs.length) * 100) : 100;
+
+      const stockStats = appData.masterItems.map(m => ({ item: m, ...computeItemStock(m) }));
+      const lowStockItems = stockStats.filter(s => s.isLow);
+
+      const monthErrors = appData.errorLogs.filter(e => matchesMonth(e.date, month));
+      const resolvedErrors = monthErrors.filter(e => e.status === 'Resolved').length;
+
+      const kpiGrid = document.getElementById('kpi-grid');
+      if (kpiGrid) {
+        kpiGrid.innerHTML = `
+          <div class="neu-card-sm p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Production Output</div>
+            <div class="mt-1.5 text-2xl font-extrabold text-slate-800">${totalProdQty.toLocaleString()}</div>
+            <div class="mt-1 text-xs font-semibold text-sky-600">${monthProds.length} Batch(es)</div>
+          </div>
+          <div class="neu-card-sm p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">QC Pass Rate</div>
+            <div class="mt-1.5 text-2xl font-extrabold text-emerald-600">${qcRate}%</div>
+            <div class="mt-1 text-xs font-semibold text-slate-500">${passQcs} / ${monthQcs.length} Passed</div>
+          </div>
+          <div class="neu-card-sm p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Reorder Alerts</div>
+            <div class="mt-1.5 text-2xl font-extrabold ${lowStockItems.length ? 'text-rose-500' : 'text-emerald-600'}">${lowStockItems.length} Items</div>
+            <div class="mt-1 text-xs font-semibold text-slate-500">Total Stock: ${appData.masterItems.length}</div>
+          </div>
+          <div class="neu-card-sm p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Errors Resolved</div>
+            <div class="mt-1.5 text-2xl font-extrabold text-slate-800">${resolvedErrors} / ${monthErrors.length}</div>
+            <div class="mt-1 text-xs font-semibold text-slate-500">${escapeHtml(month)}</div>
+          </div>
+        `;
+      }
+
+      const lowBadge = document.getElementById('low-stock-count-badge');
+      if (lowBadge) lowBadge.textContent = `${lowStockItems.length} Items`;
+
+      const lowList = document.getElementById('summary-low-stock-list');
+      if (lowList) {
+        lowList.innerHTML = !lowStockItems.length
+          ? `<div class="py-6 text-center text-xs text-slate-400">Reorder Level အောက် ရောက်နေသော ပစ္စည်း မရှိပါ</div>`
+          : lowStockItems.map(s => `
+              <div class="py-2.5 neu-row flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-slate-800 text-xs sm:text-sm">${escapeHtml(s.item.name)}</div>
+                  <div class="text-[11px] text-slate-500">Closing: ${s.closing} ${escapeHtml(s.item.unit)}</div>
+                </div>
+                <span class="text-xs font-bold text-rose-500">Order ${s.orderQty} ${escapeHtml(s.item.unit)}</span>
+              </div>
+            `).join('');
+      }
+
+      const recentBox = document.getElementById('summary-recent-batches');
+      if (recentBox) {
+        recentBox.innerHTML = !monthProds.length
+          ? `<div class="py-6 text-center text-xs text-slate-400">ထုတ်လုပ်မှု မှတ်တမ်း မရှိသေးပါ</div>`
+          : monthProds.slice(0, 5).map(p => `
+              <div class="py-2.5 neu-row flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-slate-800 text-xs sm:text-sm">${escapeHtml(p.batch)} — ${escapeHtml(p.reagent)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(p.date)} • ${p.qty} ${escapeHtml(p.unit)}</div>
+                </div>
+                <span class="text-xs font-bold ${p.qcStatus === 'Pass' ? 'text-emerald-600' : 'text-amber-600'}">${escapeHtml(p.qcStatus)}</span>
+              </div>
+            `).join('');
+      }
+    }
+
+    function renderProductionTable() {
+      const tbody = document.getElementById('production-table-body');
+      if (!tbody) return;
+      const month = getSelectedMonth();
+      const start = document.getElementById('prod-filter-start')?.value || '';
+      const end = document.getElementById('prod-filter-end')?.value || '';
+      const q = (document.getElementById('prod-search')?.value || '').trim().toLowerCase();
+
+      const rows = appData.productionLogs.filter(p => {
+        if (!start && !end && !matchesMonth(p.date, month)) return false;
+        if (!matchesDateRange(p.date, start, end)) return false;
+        if (q && !`${p.batch} ${p.reagent} ${p.category} ${p.notes}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">ထုတ်လုပ်မှု မှတ်တမ်း မရှိပါ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(p => {
+        const qcHtml = (p.qcChecks || []).length
+          ? (p.qcChecks || []).map(c => `<div class="text-xs"><span class="font-bold">T:</span> ${escapeHtml(c.target || '-')} | <span class="font-bold">R:</span> ${escapeHtml(c.range || '-')} | <span class="font-bold">Res:</span> ${escapeHtml(c.result || '-')}</div>`).join('')
+          : `<span class="text-xs text-slate-400">-</span>`;
+        const statusColor = p.qcStatus === 'Pass' ? 'text-emerald-600' : p.qcStatus === 'Fail' ? 'text-rose-500' : 'text-slate-500';
+
+        return `
+          <tr class="neu-row">
+            <td class="py-3 px-3 whitespace-nowrap text-xs text-slate-600">${escapeHtml(p.date)}</td>
+            <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(p.batch)}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(p.category)}</td>
+            <td class="py-3 px-3 font-semibold text-slate-800">${escapeHtml(p.reagent)}</td>
+            <td class="py-3 px-3 whitespace-nowrap font-bold text-slate-800">${p.qty} ${escapeHtml(p.unit)}</td>
+            <td class="py-3 px-3">${qcHtml}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs font-bold ${statusColor}">${escapeHtml(p.qcStatus)}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(p.notes || '-')}</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="editProduction('${p.id}')" class="neu-info-dot cursor-pointer" title="Edit">i</button>
+              <button type="button" onclick="deleteProduction('${p.id}')" class="text-slate-400 hover:text-rose-600 px-1.5 text-xs font-bold cursor-pointer" title="Delete">&times;</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderQcDetailTable() {
+      const tbody = document.getElementById('qc-detail-table-body');
+      if (!tbody) return;
+      const month = getSelectedMonth();
+      const start = document.getElementById('qc-filter-start')?.value || '';
+      const end = document.getElementById('qc-filter-end')?.value || '';
+      const q = (document.getElementById('qc-search')?.value || '').trim().toLowerCase();
+
+      const rows = appData.qcDetails.filter(item => {
+        if (!start && !end && !matchesMonth(item.date, month)) return false;
+        if (!matchesDateRange(item.date, start, end)) return false;
+        if (q && !`${item.batch} ${item.item} ${item.param} ${item.target} ${item.result}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">Batch & Item QC မှတ်တမ်း မရှိပါ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(item => {
+        const statusColor = item.status === 'Pass' ? 'text-emerald-600' : 'text-rose-500';
+        return `
+          <tr class="neu-row">
+            <td class="py-3 px-3 whitespace-nowrap text-xs text-slate-600">${escapeHtml(item.date)}</td>
+            <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(item.batch)}</td>
+            <td class="py-3 px-3 font-semibold text-slate-800">${escapeHtml(item.item)}</td>
+            <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(item.param)}</td>
+            <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(item.target)}</td>
+            <td class="py-3 px-3 text-xs font-bold text-slate-800">${escapeHtml(item.result)}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs font-bold ${statusColor}">${escapeHtml(item.status)}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(item.notes || '-')}</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="editQcDetail('${item.id}')" class="neu-info-dot cursor-pointer" title="Edit">i</button>
+              <button type="button" onclick="deleteQcDetail('${item.id}')" class="text-slate-400 hover:text-rose-600 px-1.5 text-xs font-bold cursor-pointer" title="Delete">&times;</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderStockTable() {
+      const catSelect = document.getElementById('stock-filter-cat');
+      if (catSelect) {
+        const current = catSelect.value || 'ALL';
+        const cats = Array.from(new Set([...appData.stockCategories, ...appData.masterItems.map(m => m.category)]));
+        catSelect.innerHTML = `<option value="ALL">အမျိုးအစား အားလုံး</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        catSelect.value = cats.includes(current) ? current : 'ALL';
+      }
+
+      const tbody = document.getElementById('stock-table-body');
+      if (!tbody) return;
+      const selectedCat = catSelect ? catSelect.value : 'ALL';
+      const q = (document.getElementById('stock-search')?.value || '').trim().toLowerCase();
+
+      const rows = appData.masterItems.filter(m => {
+        if (selectedCat !== 'ALL' && m.category !== selectedCat) return false;
+        if (q && !`${m.name} ${m.category} ${m.supplier || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-400">Stock ပစ္စည်း မရှိပါ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(m => {
+        const s = computeItemStock(m);
+        const statusColor = s.isLow ? 'text-rose-500' : 'text-emerald-600';
+        return `
+          <tr class="neu-row">
+            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(m.category)}</td>
+            <td class="py-3 px-3 font-bold text-slate-800">${escapeHtml(m.name)}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(m.unit)}</td>
+            <td class="py-3 px-3 text-slate-700">${s.opening}</td>
+            <td class="py-3 px-3 text-emerald-600 font-bold">+${s.stockIn}</td>
+            <td class="py-3 px-3 text-rose-500 font-bold">-${s.stockOut}</td>
+            <td class="py-3 px-3 font-extrabold text-slate-800">${s.closing}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${s.reorder}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs font-bold ${statusColor}">${s.isLow ? 'Reorder' : 'OK'}</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="editMasterItem('${m.id}')" class="neu-info-dot cursor-pointer" title="Edit">i</button>
+              <button type="button" onclick="deleteMasterItem('${m.id}')" class="text-slate-400 hover:text-rose-600 px-1.5 text-xs font-bold cursor-pointer" title="Delete">&times;</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTransactionsTable() {
+      const tbody = document.getElementById('transactions-table-body');
+      if (!tbody) return;
+      const month = getSelectedMonth();
+      const start = document.getElementById('tx-filter-start')?.value || '';
+      const end = document.getElementById('tx-filter-end')?.value || '';
+      const q = (document.getElementById('tx-search')?.value || '').trim().toLowerCase();
+
+      const rows = appData.transactions.filter(t => {
+        if (!start && !end && !matchesMonth(t.date, month)) return false;
+        if (!matchesDateRange(t.date, start, end)) return false;
+        if (txTypeFilter !== 'ALL' && t.type !== txTypeFilter) return false;
+        if (q && !`${t.category} ${t.itemName} ${t.purpose || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-xs text-slate-400">နေ့စဉ် ယူသုံးမှု မှတ်တမ်း မရှိပါ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(t => {
+        const statusColor = t.type === 'IN' ? 'text-emerald-600' : 'text-rose-500';
+        return `
+          <tr class="neu-row">
+            <td class="py-3 px-3 whitespace-nowrap text-xs text-slate-600">${escapeHtml(t.date)}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs font-bold ${statusColor}">${escapeHtml(t.type)}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(t.category)}</td>
+            <td class="py-3 px-3 font-bold text-slate-800">${escapeHtml(t.itemName)}</td>
+            <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">${t.qty} ${escapeHtml(t.unit)}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(t.purpose || '-')}</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="editTransaction('${t.id}')" class="neu-info-dot cursor-pointer" title="Edit">i</button>
+              <button type="button" onclick="deleteTransaction('${t.id}')" class="text-slate-400 hover:text-rose-600 px-1.5 text-xs font-bold cursor-pointer" title="Delete">&times;</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderPackingTable() {
+      const tbody = document.getElementById('packing-table-body');
+      if (!tbody) return;
+      const q = (document.getElementById('packing-search')?.value || '').trim().toLowerCase();
+
+      const packingItems = appData.masterItems.filter(m => {
+        const isPacking = (m.category || '').toLowerCase().includes('packing') ||
+          /bottle|sticker|label|box|container|pack/i.test(m.name || '');
+        if (!isPacking) return false;
+        if (q && !`${m.name} ${m.supplier || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!packingItems.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-400">ထုပ်ပိုးပစ္စည်း မှတ်တမ်း မရှိပါ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = packingItems.map(m => {
+        const s = computeItemStock(m);
+        return `
+          <tr class="neu-row">
+            <td class="py-3 px-3 font-bold text-slate-800">${escapeHtml(m.name)}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(m.unit)}</td>
+            <td class="py-3 px-3 text-slate-700">${s.opening}</td>
+            <td class="py-3 px-3 text-emerald-600 font-bold">+${s.stockIn}</td>
+            <td class="py-3 px-3 text-rose-500 font-bold">-${s.stockOut}</td>
+            <td class="py-3 px-3 font-extrabold text-slate-800">${s.closing}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${s.reorder}</td>
+            <td class="py-3 px-3 font-bold ${s.orderQty > 0 ? 'text-rose-500' : 'text-slate-400'}">${s.orderQty > 0 ? s.orderQty + ' ' + escapeHtml(m.unit) : '-'}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(m.supplier || '-')}</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button type="button" onclick="openPackingEditModal('${m.id}')" class="neu-info-dot cursor-pointer" title="Edit">i</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderErrorTable() {
+      const tbody = document.getElementById('error-table-body');
+      if (!tbody) return;
+      const month = getSelectedMonth();
+      const start = document.getElementById('err-filter-start')?.value || '';
+      const end = document.getElementById('err-filter-end')?.value || '';
+      const q = (document.getElementById('err-search')?.value || '').trim().toLowerCase();
+
+      const rows = appData.errorLogs.filter(e => {
+        if (!start && !end && !matchesMonth(e.date, month)) return false;
+        if (!matchesDateRange(e.date, start, end)) return false;
+        if (q && !`${e.city || ''} ${e.location || ''} ${e.reagent || ''} ${e.lot || ''} ${e.code || ''} ${e.cause || ''} ${e.solution || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-400">Error မှတ်တမ်း မရှိပါ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(e => {
+        const statusColor = e.status === 'Resolved' ? 'text-emerald-600' : 'text-rose-500';
+        return `
+          <tr class="neu-row">
+            <td class="py-3 px-3 whitespace-nowrap text-xs text-slate-600">${escapeHtml(e.date)}</td>
+            <td class="py-3 px-3 text-xs font-bold text-slate-800 whitespace-nowrap">${escapeHtml(e.city || '-')}</td>
+            <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(e.location || '-')}</td>
+            <td class="py-3 px-3 text-xs font-bold text-slate-800">${escapeHtml(e.reagent || '-')}</td>
+            <td class="py-3 px-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(e.lot || '-')}</td>
+            <td class="py-3 px-3 text-xs font-bold text-rose-500">${escapeHtml(e.code || '-')}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(e.cause || '-')}</td>
+            <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(e.solution || '-')}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs font-bold ${statusColor}">${escapeHtml(e.status)}</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="editErrorLog('${e.id}')" class="neu-info-dot cursor-pointer" title="Edit">i</button>
+              <button type="button" onclick="deleteErrorLog('${e.id}')" class="text-slate-400 hover:text-rose-600 px-1.5 text-xs font-bold cursor-pointer" title="Delete">&times;</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderParametersTable() {
+      const tbody = document.getElementById('parameters-table-body');
+      if (!tbody) return;
+      const q = (document.getElementById('param-search')?.value || '').trim().toLowerCase();
+
+      const rows = appData.parameters
+        .filter(p => !q || `${p.name} ${p.category} ${p.dilution} ${p.filtration} ${p.ph} ${p.conductivity} ${p.qcTarget} ${p.storage}`.toLowerCase().includes(q))
+        .sort((a, b) => sopSortAsc ? (a.name || '').localeCompare(b.name || '') : (b.name || '').localeCompare(a.name || ''));
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">Reagent SOP မှတ်တမ်း မရှိပါ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(p => `
+        <tr class="neu-row cursor-pointer group" onclick="selectSopForQc('${p.id}')" title="နှိပ်၍ Batch & Item QC သို့ Auto-fill ထည့်သွင်းရန်">
+          <td class="py-3 px-3 font-bold text-slate-800 group-hover:text-sky-600 transition-colors">${escapeHtml(p.name)}</td>
+          <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(p.category)}</td>
+          <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(p.dilution)}</td>
+          <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(p.filtration)}</td>
+          <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(p.ph)}</td>
+          <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(p.conductivity)}</td>
+          <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(p.qcTarget)}</td>
+          <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(p.storage)}</td>
+          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1" onclick="event.stopPropagation()">
+            <button type="button" onclick="selectSopForQc('${p.id}')" class="neu-btn px-2 py-0.5 text-[11px] font-bold text-sky-600 cursor-pointer" title="QC စစ်ဆေးရန်">+ QC</button>
+            <button type="button" onclick="editParameter('${p.id}')" class="neu-info-dot cursor-pointer" title="Edit">i</button>
+            <button type="button" onclick="deleteParameter('${p.id}')" class="text-slate-400 hover:text-rose-600 px-1.5 text-xs font-bold cursor-pointer" title="Delete">&times;</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderManualTable() {
+      const tbody = document.getElementById('manual-table-body');
+      if (!tbody) return;
+      const q = (document.getElementById('manual-search')?.value || '').trim().toLowerCase();
+
+      const rows = appData.manuals.filter(m => {
+        if (!q) return true;
+        return `${m.batch} ${m.reagent} ${m.method} ${m.assayType} ${m.primaryWl} ${m.secWl} ${m.blankType} ${m.calType}`.toLowerCase().includes(q);
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="15" class="py-8 text-center text-xs text-slate-400">Reagent Manual မှတ်တမ်း မရှိပါ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(m => `
+        <tr class="neu-row">
+          <td class="py-2.5 px-2 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(m.batch)}</td>
+          <td class="py-2.5 px-2 font-semibold text-slate-800">${escapeHtml(m.reagent)}</td>
+          <td class="py-2.5 px-2 text-slate-700">${escapeHtml(m.method)}</td>
+          <td class="py-2.5 px-2 text-slate-700 whitespace-nowrap">${escapeHtml(m.assayType)}</td>
+          <td class="py-2.5 px-2 text-slate-700 whitespace-nowrap">${escapeHtml(m.primaryWl)}</td>
+          <td class="py-2.5 px-2 text-slate-700 whitespace-nowrap">${escapeHtml(m.secWl || '-')}</td>
+          <td class="py-2.5 px-2 text-slate-700 whitespace-nowrap">${escapeHtml(m.startPoint)}</td>
+          <td class="py-2.5 px-2 text-slate-700 whitespace-nowrap">${escapeHtml(m.endPoint)}</td>
+          <td class="py-2.5 px-2 text-slate-700 whitespace-nowrap">${escapeHtml(m.sampleVol)}</td>
+          <td class="py-2.5 px-2 text-slate-700 whitespace-nowrap">${escapeHtml(m.r1Vol)}</td>
+          <td class="py-2.5 px-2 text-slate-700 whitespace-nowrap">${escapeHtml(m.r2Vol)}</td>
+          <td class="py-2.5 px-2 text-slate-700 whitespace-nowrap">${escapeHtml(m.blankType)}</td>
+          <td class="py-2.5 px-2 text-slate-700 whitespace-nowrap">${escapeHtml(m.factor)}</td>
+          <td class="py-2.5 px-2 text-slate-700 whitespace-nowrap">${escapeHtml(m.calType)}</td>
+          <td class="py-2.5 px-2 text-right whitespace-nowrap no-print space-x-1">
+            <button type="button" onclick="editManual('${m.id}')" class="neu-info-dot cursor-pointer" title="Edit">i</button>
+            <button type="button" onclick="deleteManual('${m.id}')" class="text-slate-400 hover:text-rose-600 px-1 text-xs font-bold cursor-pointer" title="Delete">&times;</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function refreshAllViews() {
+      renderSummary();
+      renderProductionTable();
+      renderQcDetailTable();
+      renderStockTable();
+      renderTransactionsTable();
+      renderPackingTable();
+      renderErrorTable();
+      renderParametersTable();
+      renderManualTable();
+      lucide.createIcons();
+    }
+
+    // Export, Backup & Settings
+    function csvEscape(v) {
+      return `"${String(v ?? '').replace(/"/g, '""')}"`;
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (err) {
+        showToast('ဖိုင်ဒေါင်းလုဒ် လုပ်ရာတွင် အခက်အခဲ ရှိပါသည်');
+      }
+    }
+
+    function exportAllCSV() {
+      const lines = [];
+      lines.push(['SECTION', 'DATE', 'BATCH_OR_ID', 'CATEGORY', 'ITEM', 'QTY_OR_TARGET', 'UNIT_OR_RESULT', 'STATUS_OR_NOTES'].map(csvEscape).join(','));
+      appData.productionLogs.forEach(p => lines.push(['PRODUCTION', p.date, p.batch, p.category, p.reagent, p.qty, p.unit, `${p.qcStatus} - ${p.notes || ''}`].map(csvEscape).join(',')));
+      appData.qcDetails.forEach(q => lines.push(['QC_DETAIL', q.date, q.batch, q.param, q.item, q.target, q.result, q.status].map(csvEscape).join(',')));
+      appData.transactions.forEach(t => lines.push(['TRANSACTION', t.date, t.type, t.category, t.itemName, t.qty, t.unit, t.purpose || ''].map(csvEscape).join(',')));
+      appData.errorLogs.forEach(e => lines.push(['ERROR_LOG', e.date, e.lot || '', `${e.city || ''} / ${e.location || ''}`, e.reagent || '', e.code || '', e.solution || '', e.status || ''].map(csvEscape).join(',')));
+      downloadTextFile(`ReagentLab_Report_${getSelectedMonth()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
+      showToast('CSV ဖိုင် ထုတ်ယူပြီးပါပြီ');
+    }
+
+    function buildReportText() {
+      const month = getSelectedMonth();
+      const prods = appData.productionLogs.filter(p => matchesMonth(p.date, month));
+      const txs = appData.transactions.filter(t => matchesMonth(t.date, month));
+      const errs = appData.errorLogs.filter(e => matchesMonth(e.date, month));
+      return [
+        `=== ReagentLab Pro Monthly Report (${month}) ===`,
+        `Production Batches: ${prods.length}`,
+        `Stock In/Out Transactions: ${txs.length}`,
+        `Error Logs: ${errs.length}`,
+        `Master Stock Items: ${appData.masterItems.length}`,
+        `Reagent Manual Entries: ${appData.manuals.length}`
+      ].join('\n');
+    }
+
+    function openReportModal() {
+      const box = document.getElementById('report-preview-box');
+      if (box) box.value = buildReportText();
+      document.getElementById('report-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.add('hidden');
+    }
+
+    function printA4Report() {
+      const modal = document.getElementById('report-modal');
+      if (modal) modal.classList.add('hidden');
+      window.print();
+    }
+
+    function downloadHtmlReport() {
+      const html = `<!DOCTYPE html><html lang="my"><head><meta charset="UTF-8"><title>Report ${escapeHtml(getSelectedMonth())}</title></head><body><pre>${escapeHtml(buildReportText())}</pre></body></html>`;
+      downloadTextFile(`ReagentLab_Summary_${getSelectedMonth()}.html`, html, 'text/html;charset=utf-8;');
+      showToast('HTML Report ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
+    }
+
+    function copyReportText() {
+      const box = document.getElementById('report-preview-box');
+      if (!box) return;
+      box.select();
+      try {
+        document.execCommand('copy');
+        showToast('Report စာသားကို ကူးယူပြီးပါပြီ');
+      } catch (err) {
+        showToast('ကူးယူရန် မအောင်မြင်ပါ');
+      }
+    }
+
+    function openSettingsModal() {
+      cancelAllClear();
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function exportJsonBackup() {
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadTextFile(`ReagentLab_Backup_${stamp}.json`, JSON.stringify(appData, null, 2), 'application/json;charset=utf-8;');
+      showToast('Backup JSON ဖိုင် ထုတ်ယူပြီးပါပြီ');
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+          const base = createInitialData();
+          appData = {
+            ...base,
+            ...parsed,
+            productionCategories: Array.isArray(parsed.productionCategories) ? parsed.productionCategories : base.productionCategories,
+            productionUnits: Array.isArray(parsed.productionUnits) ? parsed.productionUnits : base.productionUnits,
+            txUnits: Array.isArray(parsed.txUnits) ? parsed.txUnits : base.txUnits,
+            stockCategories: Array.isArray(parsed.stockCategories) ? parsed.stockCategories : base.stockCategories,
+            itemNames: Array.isArray(parsed.itemNames) ? parsed.itemNames : base.itemNames,
+            wavelengthOptions: Array.isArray(parsed.wavelengthOptions) ? parsed.wavelengthOptions : base.wavelengthOptions,
+            assayTypes: Array.isArray(parsed.assayTypes) ? parsed.assayTypes : base.assayTypes,
+            blankTypes: Array.isArray(parsed.blankTypes) ? parsed.blankTypes : base.blankTypes,
+            calTypes: Array.isArray(parsed.calTypes) ? parsed.calTypes : base.calTypes,
+            productionLogs: Array.isArray(parsed.productionLogs) ? parsed.productionLogs : [],
+            qcDetails: Array.isArray(parsed.qcDetails) ? parsed.qcDetails : [],
+            masterItems: Array.isArray(parsed.masterItems) ? parsed.masterItems : [],
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            errorLogs: Array.isArray(parsed.errorLogs) ? parsed.errorLogs : [],
+            parameters: Array.isArray(parsed.parameters) ? parsed.parameters : [],
+            manuals: Array.isArray(parsed.manuals) ? parsed.manuals : []
+          };
+          saveData();
+          refreshAllViews();
+          closeSettingsModal();
+          showToast('Backup ဒေတာများကို ပြန်လည်ထည့်သွင်းပြီးပါပြီ');
+        } catch (err) {
+          showToast('မှန်ကန်သော JSON Backup ဖိုင် မဟုတ်ပါ');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function prepareAllClear() {
+      document.getElementById('all-clear-confirm-box').classList.remove('hidden');
+    }
+
+    function cancelAllClear() {
+      document.getElementById('all-clear-confirm-box').classList.add('hidden');
+    }
+
+    function executeAllClear() {
+      appData = {
+        ...createInitialData(),
+        productionLogs: [],
+        qcDetails: [],
+        masterItems: [],
+        transactions: [],
+        errorLogs: [],
+        parameters: [],
+        manuals: []
+      };
+      saveData();
+      cancelAllClear();
+      closeSettingsModal();
+      refreshAllViews();
+      showToast('ဒေတာအားလုံးကို ရှင်းလင်းပြီးပါပြီ');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().slice(0, 10);
+      const month = today.slice(0, 7);
+      const monthInput = document.getElementById('global-month');
+      if (monthInput) monthInput.value = month;
+
+      ['prod-date', 'qc-date', 'tx-date', 'err-date'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = today;
+      });
+
+      resetProdQcRows([{ target: '', range: '', result: '' }]);
+      refreshAllViews();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
