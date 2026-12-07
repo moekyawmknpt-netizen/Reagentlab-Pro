@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="my">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,13 +8,13 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Noto Sans Myanmar"', 'Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
           },
           colors: {
             neu: {
@@ -43,7 +43,7 @@
     body {
       background-color: var(--neu-bg);
       color: #2d3748;
-      font-family: "Noto Sans Myanmar", "Inter", system-ui, sans-serif;
+      font-family: "Inter", system-ui, sans-serif;
     }
 
     /* Soft Neumorphic Elevated Card */
@@ -75,6 +75,13 @@
       border: 1px solid rgba(255, 255, 255, 0.4);
       color: #1e293b;
       transition: all 0.18s ease;
+      box-sizing: border-box;
+    }
+
+    input.neu-inset:not([type="month"]),
+    select.neu-inset {
+      height: 40px;
+      line-height: 1.25rem;
     }
 
     .neu-inset:focus {
@@ -266,18 +273,28 @@
 
         <!-- Month Picker & Quick Drawer Menu -->
         <div class="flex items-center gap-2.5">
+          <div id="cloud-sync-badge" class="neu-card-sm px-2.5 py-1.5 text-[11px] font-bold text-slate-500 hidden md:inline-flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+            <span id="cloud-sync-text">Cloud Ready</span>
+          </div>
+
           <div class="neu-inset px-3 py-1.5 flex items-center gap-1.5">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-600"></i>
             <input type="month" id="global-month" onchange="refreshAllViews()"
               class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none" />
           </div>
 
-          <button type="button" onclick="exportAllCSV()" title="CSV ထုတ်မည်" class="neu-btn px-3 py-2 text-xs font-semibold hidden sm:inline-flex items-center gap-1.5">
+          <button type="button" onclick="pullFromGoogleSheet(true)" title="Sync Now" class="neu-btn px-3 py-2 text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-600"></i>
+            <span class="hidden sm:inline">Sync</span>
+          </button>
+
+          <button type="button" onclick="exportAllCSV()" title="Export CSV" class="neu-btn px-3 py-2 text-xs font-semibold hidden sm:inline-flex items-center gap-1.5">
             <i data-lucide="download" class="w-3.5 h-3.5 text-sky-600"></i>
             <span>CSV</span>
           </button>
 
-          <button type="button" onclick="openReportModal()" title="Report ထုတ်မည်" class="neu-btn px-3 py-2 text-xs font-semibold hidden sm:inline-flex items-center gap-1.5">
+          <button type="button" onclick="openReportModal()" title="Generate Report" class="neu-btn px-3 py-2 text-xs font-semibold hidden sm:inline-flex items-center gap-1.5">
             <i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i>
             <span>Report</span>
           </button>
@@ -296,7 +313,7 @@
       <!-- Bold Active Tab Title -->
       <div class="pt-1">
         <h1 id="page-main-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-800">
-          လစဉ် အကျဉ်းချုပ်
+          Monthly Summary
         </h1>
       </div>
     </header>
@@ -305,26 +322,26 @@
     <div class="space-y-0">
       <!-- Folder Tabs Row (Slanted Right Edge matching the reference UI) -->
       <nav aria-label="Folder Tabs" class="folder-tabs-bar no-scrollbar no-print">
-        <button type="button" data-tab="summary" data-title="လစဉ် အကျဉ်းချုပ်" onclick="switchTab('summary')" class="folder-tab active">
-          <span>လစဉ် အကျဉ်းချုပ်</span>
+        <button type="button" data-tab="summary" data-title="Monthly Summary" onclick="switchTab('summary')" class="folder-tab active">
+          <span>Monthly Summary</span>
         </button>
-        <button type="button" data-tab="production" data-title="ထုတ်လုပ်မှု & QC Log" onclick="switchTab('production')" class="folder-tab">
-          <span>ထုတ်လုပ်မှု & QC Log</span>
+        <button type="button" data-tab="production" data-title="Production & QC Log" onclick="switchTab('production')" class="folder-tab">
+          <span>Production & QC Log</span>
         </button>
-        <button type="button" data-tab="qc-detail" data-title="Batch & Item QC ဇယား" onclick="switchTab('qc-detail')" class="folder-tab">
+        <button type="button" data-tab="qc-detail" data-title="Batch & Item QC" onclick="switchTab('qc-detail')" class="folder-tab">
           <span>Batch & Item QC</span>
         </button>
-        <button type="button" data-tab="stock" data-title="Master Stock လက်ကျန်" onclick="switchTab('stock')" class="folder-tab">
+        <button type="button" data-tab="stock" data-title="Master Stock" onclick="switchTab('stock')" class="folder-tab">
           <span>Master Stock</span>
         </button>
-        <button type="button" data-tab="transactions" data-title="နေ့စဉ် ယူသုံးမှု (In/Out)" onclick="switchTab('transactions')" class="folder-tab">
-          <span>နေ့စဉ် ယူသုံးမှု</span>
+        <button type="button" data-tab="transactions" data-title="Daily Stock In/Out" onclick="switchTab('transactions')" class="folder-tab">
+          <span>Daily Stock In/Out</span>
         </button>
-        <button type="button" data-tab="packing" data-title="ထုပ်ပိုးပစ္စည်း (Packing)" onclick="switchTab('packing')" class="folder-tab">
+        <button type="button" data-tab="packing" data-title="Packing Inventory" onclick="switchTab('packing')" class="folder-tab">
           <span>Packing</span>
         </button>
-        <button type="button" data-tab="errors" data-title="Error ဖြေရှင်းမှု မှတ်တမ်း" onclick="switchTab('errors')" class="folder-tab">
-          <span>Error မှတ်တမ်း</span>
+        <button type="button" data-tab="errors" data-title="Error Log" onclick="switchTab('errors')" class="folder-tab">
+          <span>Error Log</span>
         </button>
         <button type="button" data-tab="parameters" data-title="Reagent SOP" onclick="switchTab('parameters')" class="folder-tab">
           <span>Reagent SOP</span>
@@ -341,8 +358,8 @@
         <section id="tab-summary" class="tab-panel space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-bold text-slate-800">လစဉ် စွမ်းဆောင်ရည် အကျဉ်းချုပ် (Executive KPIs)</h2>
-              <p class="text-xs text-slate-500">ထုတ်လုပ်မှုပမာဏ၊ QC Pass Rate၊ Reorder Stock နှင့် Error ဖြေရှင်းမှုများ</p>
+              <h2 class="text-base font-bold text-slate-800">Monthly Performance Summary (Executive KPIs)</h2>
+              <p class="text-xs text-slate-500">Overview of production volume, QC pass rate, reorder stock alerts, and error resolutions</p>
             </div>
             <span id="summary-month-label" class="neu-card-sm px-3.5 py-1.5 text-xs font-bold text-sky-700"></span>
           </div>
@@ -354,7 +371,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="neu-card-sm p-5 space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-800">Stock Reorder Alert (မှာယူရန် လိုအပ်မှု)</h3>
+                <h3 class="text-sm font-bold text-slate-800">Stock Reorder Alerts</h3>
                 <span id="low-stock-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">0 Items</span>
               </div>
               <div id="summary-low-stock-list" class="text-sm"></div>
@@ -362,8 +379,8 @@
 
             <div class="neu-card-sm p-5 space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-800">လတ်တလော Batch ထုတ်လုပ်မှုများ</h3>
-                <button type="button" onclick="switchTab('production')" class="text-xs font-bold text-sky-600 hover:underline cursor-pointer">အားလုံးကြည့်ရန် →</button>
+                <h3 class="text-sm font-bold text-slate-800">Recent Batch Production</h3>
+                <button type="button" onclick="switchTab('production')" class="text-xs font-bold text-sky-600 hover:underline cursor-pointer">View All →</button>
               </div>
               <div id="summary-recent-batches" class="text-sm"></div>
             </div>
@@ -374,14 +391,14 @@
         <section id="tab-production" class="tab-panel hidden space-y-5">
           <div id="drawer-production" class="neu-card-sm p-5 space-y-4 no-print">
             <div class="flex items-center justify-between">
-              <span id="prod-form-mode-badge" class="text-xs font-bold text-sky-700">ထုတ်လုပ်မှုနှင့် QC မှတ်တမ်း ထည့်သွင်းရန်</span>
+              <span id="prod-form-mode-badge" class="text-xs font-bold text-sky-700">Add Production & QC Record</span>
             </div>
 
             <form id="form-production" class="space-y-4">
               <input type="hidden" id="prod-edit-id" value="" />
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ရက်စွဲ (Date)</label>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Date</label>
                   <input type="date" id="prod-date" required class="neu-inset w-full px-3.5 py-2 text-sm" />
                 </div>
                 <div>
@@ -389,9 +406,9 @@
                   <input type="text" id="prod-batch" placeholder="B-2611-06" required class="neu-inset w-full px-3.5 py-2 text-sm" />
                 </div>
                 <div class="relative">
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">အုပ်စု</label>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Category</label>
                   <div class="relative flex items-center">
-                    <input type="text" id="prod-category" autocomplete="off" placeholder="အုပ်စု ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                    <input type="text" id="prod-category" autocomplete="off" placeholder="Select or type category..." required
                       onfocus="openCombo('prod-cat')" oninput="filterCombo('prod-cat')"
                       class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
                     <button type="button" onclick="toggleCombo('prod-cat')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
@@ -401,9 +418,9 @@
                   <div id="combo-menu-prod-cat" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
                 </div>
                 <div class="relative">
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Item Name</label>
                   <div class="relative flex items-center">
-                    <input type="text" id="prod-reagent" autocomplete="off" placeholder="ပစ္စည်းအမည် ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                    <input type="text" id="prod-reagent" autocomplete="off" placeholder="Select or type item name..." required
                       onfocus="openCombo('item-name')" oninput="filterCombo('item-name')" onchange="syncItemNameInput('item-name')"
                       class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
                     <button type="button" onclick="toggleCombo('item-name')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
@@ -416,13 +433,13 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end">
                 <div>
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ထုတ်လုပ်သည့် အရေအတွက်</label>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Production Quantity</label>
                   <input type="number" step="any" id="prod-qty" placeholder="100" required class="neu-inset w-full px-3.5 py-2 text-sm" />
                 </div>
                 <div class="relative">
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Unit (ယူနစ်)</label>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Unit</label>
                   <div class="relative flex items-center">
-                    <input type="text" id="prod-unit" autocomplete="off" value="ဗူး" required
+                    <input type="text" id="prod-unit" autocomplete="off" value="Bottles" required
                       onfocus="openCombo('prod-unit')" oninput="filterCombo('prod-unit')"
                       class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
                     <button type="button" onclick="toggleCombo('prod-unit')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
@@ -434,14 +451,14 @@
                 <div>
                   <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">QC Status</label>
                   <select id="prod-qc-status" class="neu-inset w-full px-3.5 py-2 text-sm font-semibold">
-                    <option value="Pass">Pass (အောင်မြင်)</option>
-                    <option value="Pending">Pending (စစ်ဆေးဆဲ)</option>
-                    <option value="Fail">Fail (မအောင်မြင်)</option>
+                    <option value="Pass">Pass</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Fail">Fail</option>
                   </select>
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">မှတ်ချက်</label>
-                  <input type="text" id="prod-notes" placeholder="0.22 µm filter စစ်ပြီး" class="neu-inset w-full px-3.5 py-2 text-sm" />
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Notes</label>
+                  <input type="text" id="prod-notes" placeholder="0.22 µm filtered" class="neu-inset w-full px-3.5 py-2 text-sm" />
                 </div>
               </div>
 
@@ -450,7 +467,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="text-xs font-bold text-slate-700">QC Target / QC Range / Result</span>
                   <button type="button" onclick="addProdQcRow()" class="neu-btn px-3 py-1 text-xs font-bold text-sky-700">
-                    + QC Box ၃ ခု ထပ်ထည့်မည်
+                    + Add QC Row (3 Boxes)
                   </button>
                 </div>
                 <div id="prod-qc-rows" class="space-y-2"></div>
@@ -458,11 +475,11 @@
 
               <div class="flex items-center justify-end gap-2.5">
                 <button type="button" id="prod-cancel-edit-btn" onclick="cancelEditProduction()" class="hidden neu-btn px-4 py-2 text-xs font-bold">
-                  ပယ်ဖျက်မည်
+                  Cancel
                 </button>
                 <button type="submit" id="prod-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
                   <i data-lucide="check" class="w-4 h-4"></i>
-                  <span>စာရင်းသွင်းမည်</span>
+                  <span>Save Record</span>
                 </button>
               </div>
             </form>
@@ -479,7 +496,7 @@
                 <input type="date" id="prod-filter-end" onchange="renderProductionTable()" class="bg-transparent text-slate-700 focus:outline-none" />
                 <button type="button" onclick="clearDateFilter('prod')" class="text-slate-400 hover:text-rose-600 px-1 cursor-pointer">&times;</button>
               </div>
-              <input type="text" id="prod-search" oninput="renderProductionTable()" placeholder="Batch / ပစ္စည်းအမည် ရှာရန်..."
+              <input type="text" id="prod-search" oninput="renderProductionTable()" placeholder="Search Batch / Item Name..."
                 class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
             </div>
 
@@ -489,13 +506,13 @@
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
                     <th class="py-3 px-3">Date</th>
                     <th class="py-3 px-3">Batch No. <span class="text-sky-500">▼</span></th>
-                    <th class="py-3 px-3">အုပ်စု</th>
-                    <th class="py-3 px-3">ပစ္စည်းအမည်</th>
+                    <th class="py-3 px-3">Category</th>
+                    <th class="py-3 px-3">Item Name</th>
                     <th class="py-3 px-3">Qty</th>
                     <th class="py-3 px-3">QC Target / Range / Result</th>
                     <th class="py-3 px-3">Status</th>
-                    <th class="py-3 px-3">မှတ်ချက်</th>
-                    <th class="py-3 px-3 text-right">Info</th>
+                    <th class="py-3 px-3">Notes</th>
+                    <th class="py-3 px-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody id="production-table-body"></tbody>
@@ -508,13 +525,13 @@
         <section id="tab-qc-detail" class="tab-panel hidden space-y-5">
           <div id="drawer-qc-detail" class="neu-card-sm p-5 space-y-4 no-print">
             <div class="flex items-center justify-between">
-              <span id="qc-form-mode-badge" class="text-xs font-bold text-sky-700">Batch & Item QC စစ်ဆေးချက် ထည့်သွင်းရန်</span>
+              <span id="qc-form-mode-badge" class="text-xs font-bold text-sky-700">Add Batch & Item QC Check</span>
             </div>
 
             <form id="form-qc-detail" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <input type="hidden" id="qc-edit-id" value="" />
               <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ရက်စွဲ</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Date</label>
                 <input type="date" id="qc-date" required class="neu-inset w-full px-3.5 py-2 text-sm" />
               </div>
               <div>
@@ -522,9 +539,9 @@
                 <input type="text" id="qc-batch" placeholder="B-2611-05" required class="neu-inset w-full px-3.5 py-2 text-sm" />
               </div>
               <div class="relative">
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Item Name</label>
                 <div class="relative flex items-center">
-                  <input type="text" id="qc-item" autocomplete="off" placeholder="ပစ္စည်းအမည် ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                  <input type="text" id="qc-item" autocomplete="off" placeholder="Select or type item name..." required
                     onfocus="openCombo('item-name-qc')" oninput="filterCombo('item-name-qc')"
                     class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
                   <button type="button" onclick="toggleCombo('item-name-qc')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
@@ -553,15 +570,15 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">မှတ်ချက်</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Notes</label>
                 <input type="text" id="qc-notes" placeholder="Cobas c-series" class="neu-inset w-full px-3.5 py-2 text-sm" />
               </div>
 
               <div class="sm:col-span-2 lg:col-span-4 flex items-center justify-end gap-2.5">
-                <button type="button" id="qc-cancel-edit-btn" onclick="cancelEditQc()" class="hidden neu-btn px-4 py-2 text-xs font-bold">ပယ်ဖျက်မည်</button>
+                <button type="button" id="qc-cancel-edit-btn" onclick="cancelEditQc()" class="hidden neu-btn px-4 py-2 text-xs font-bold">Cancel</button>
                 <button type="submit" id="qc-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
                   <i data-lucide="check" class="w-4 h-4"></i>
-                  <span>စာရင်းသွင်းမည်</span>
+                  <span>Save Record</span>
                 </button>
               </div>
             </form>
@@ -577,7 +594,7 @@
                 <input type="date" id="qc-filter-end" onchange="renderQcDetailTable()" class="bg-transparent text-slate-700 focus:outline-none" />
                 <button type="button" onclick="clearDateFilter('qc')" class="text-slate-400 hover:text-rose-600 px-1 cursor-pointer">&times;</button>
               </div>
-              <input type="text" id="qc-search" oninput="renderQcDetailTable()" placeholder="Batch / ပစ္စည်းအမည် ရှာရန်..."
+              <input type="text" id="qc-search" oninput="renderQcDetailTable()" placeholder="Search Batch / Item Name..."
                 class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
             </div>
 
@@ -587,13 +604,13 @@
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
                     <th class="py-3 px-3">Date</th>
                     <th class="py-3 px-3">Batch <span class="text-sky-500">▼</span></th>
-                    <th class="py-3 px-3">ပစ္စည်းအမည်</th>
+                    <th class="py-3 px-3">Item Name</th>
                     <th class="py-3 px-3">Parameter</th>
                     <th class="py-3 px-3">Target</th>
                     <th class="py-3 px-3">Result</th>
                     <th class="py-3 px-3">Status</th>
-                    <th class="py-3 px-3">မှတ်ချက်</th>
-                    <th class="py-3 px-3 text-right">Info</th>
+                    <th class="py-3 px-3">Notes</th>
+                    <th class="py-3 px-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody id="qc-detail-table-body"></tbody>
@@ -605,14 +622,14 @@
         <!-- 4. MASTER STOCK SUMMARY TAB -->
         <section id="tab-stock" class="tab-panel hidden space-y-5">
           <div id="drawer-stock" class="neu-card-sm p-5 space-y-4 no-print">
-            <span id="stock-form-mode-badge" class="text-xs font-bold text-sky-700">Master Stock ပစ္စည်း ထည့်သွင်း / ပြင်ဆင်ရန်</span>
+            <span id="stock-form-mode-badge" class="text-xs font-bold text-sky-700">Add / Edit Master Stock Item</span>
 
             <form id="form-master-item" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <input type="hidden" id="item-edit-id" value="" />
               <div class="relative">
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">အမျိုးအစား</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Category</label>
                 <div class="relative flex items-center">
-                  <input type="text" id="item-cat" autocomplete="off" placeholder="အမျိုးအစား ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                  <input type="text" id="item-cat" autocomplete="off" placeholder="Select or type category..." required
                     onfocus="openCombo('stock-cat')" oninput="filterCombo('stock-cat')"
                     class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
                   <button type="button" onclick="toggleCombo('stock-cat')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
@@ -623,9 +640,9 @@
               </div>
 
               <div class="relative">
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Item Name</label>
                 <div class="relative flex items-center">
-                  <input type="text" id="item-name" autocomplete="off" placeholder="ပစ္စည်းအမည် ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                  <input type="text" id="item-name" autocomplete="off" placeholder="Select or type item name..." required
                     onfocus="openCombo('item-name-stock')" oninput="filterCombo('item-name-stock')" onchange="syncItemNameInput('item-name-stock')"
                     class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
                   <button type="button" onclick="toggleCombo('item-name-stock')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
@@ -637,7 +654,7 @@
 
               <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Unit</label>
-                <input type="text" id="item-unit" placeholder="L, mL, pcs, ဗူး" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+                <input type="text" id="item-unit" placeholder="L, mL, pcs, Bottles" required class="neu-inset w-full px-3.5 py-2 text-sm" />
               </div>
 
               <div>
@@ -652,14 +669,14 @@
 
               <div class="sm:col-span-2 lg:col-span-3 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
                 <div class="flex-1">
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Supplier / မှတ်ချက်</label>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Supplier / Notes</label>
                   <input type="text" id="item-supplier" placeholder="Local Supplier" class="neu-inset w-full px-3.5 py-2 text-sm" />
                 </div>
                 <div class="flex items-center gap-2">
-                  <button type="button" id="stock-cancel-edit-btn" onclick="cancelEditMasterItem()" class="hidden neu-btn px-4 py-2 text-xs font-bold">ပယ်ဖျက်မည်</button>
+                  <button type="button" id="stock-cancel-edit-btn" onclick="cancelEditMasterItem()" class="hidden neu-btn px-4 py-2 text-xs font-bold">Cancel</button>
                   <button type="submit" id="stock-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
                     <i data-lucide="check" class="w-4 h-4"></i>
-                    <span>စာရင်းသွင်းမည်</span>
+                    <span>Save Record</span>
                   </button>
                 </div>
               </div>
@@ -669,9 +686,9 @@
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 no-print">
               <select id="stock-filter-cat" onchange="renderStockTable()" class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm font-semibold">
-                <option value="ALL">အမျိုးအစား အားလုံး</option>
+                <option value="ALL">All Categories</option>
               </select>
-              <input type="text" id="stock-search" oninput="renderStockTable()" placeholder="ပစ္စည်းအမည် ရှာရန်..."
+              <input type="text" id="stock-search" oninput="renderStockTable()" placeholder="Search Item Name..."
                 class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
             </div>
 
@@ -680,7 +697,7 @@
                 <thead>
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
                     <th class="py-3 px-3">Category</th>
-                    <th class="py-3 px-3">ပစ္စည်းအမည် <span class="text-sky-500">▼</span></th>
+                    <th class="py-3 px-3">Item Name <span class="text-sky-500">▼</span></th>
                     <th class="py-3 px-3">Unit</th>
                     <th class="py-3 px-3">Opening</th>
                     <th class="py-3 px-3">In</th>
@@ -688,7 +705,7 @@
                     <th class="py-3 px-3">Closing</th>
                     <th class="py-3 px-3">Reorder</th>
                     <th class="py-3 px-3">Status</th>
-                    <th class="py-3 px-3 text-right">Info</th>
+                    <th class="py-3 px-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody id="stock-table-body"></tbody>
@@ -700,26 +717,26 @@
         <!-- 5. DAILY STOCK IN/OUT USAGE LOG TAB -->
         <section id="tab-transactions" class="tab-panel hidden space-y-5">
           <div id="drawer-transactions" class="neu-card-sm p-5 space-y-4 no-print">
-            <span id="tx-form-mode-badge" class="text-xs font-bold text-sky-700">Stock အဝင် (IN) / ယူသုံးမှု (OUT) မှတ်တမ်းတင်ရန်</span>
+            <span id="tx-form-mode-badge" class="text-xs font-bold text-sky-700">Log Stock In (IN) / Usage (OUT)</span>
 
             <form id="form-transaction" class="space-y-3.5">
               <input type="hidden" id="tx-edit-id" value="" />
               <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
                 <div class="md:col-span-3">
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ရက်စွဲ</label>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Date</label>
                   <input type="date" id="tx-date" required class="neu-inset w-full px-3.5 py-2 text-sm" />
                 </div>
                 <div class="md:col-span-3">
                   <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">In / Out</label>
                   <select id="tx-type" class="neu-inset w-full px-3.5 py-2 text-sm font-bold">
-                    <option value="OUT">OUT (ယူသုံးမှု)</option>
-                    <option value="IN">IN (အသစ်ဝင်မှု)</option>
+                    <option value="OUT">OUT (Usage)</option>
+                    <option value="IN">IN (Received)</option>
                   </select>
                 </div>
                 <div class="md:col-span-6 relative">
                   <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Category</label>
                   <div class="relative flex items-center">
-                    <input type="text" id="tx-category" autocomplete="off" placeholder="Category ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                    <input type="text" id="tx-category" autocomplete="off" placeholder="Select or type category..." required
                       onfocus="openCombo('tx-cat')" oninput="filterCombo('tx-cat')"
                       class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
                     <button type="button" onclick="toggleCombo('tx-cat')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
@@ -732,9 +749,9 @@
 
               <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
                 <div class="md:col-span-6 relative">
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Item Name</label>
                   <div class="relative flex items-center">
-                    <input type="text" id="tx-item-name" autocomplete="off" placeholder="ပစ္စည်းအမည် ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                    <input type="text" id="tx-item-name" autocomplete="off" placeholder="Select or type item name..." required
                       onfocus="openCombo('tx-item')" oninput="filterCombo('tx-item')" onchange="syncItemNameInput('tx-item')"
                       class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
                     <button type="button" onclick="toggleCombo('tx-item')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
@@ -763,14 +780,14 @@
 
               <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
                 <div class="flex-1">
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ယူသုံးသည့် ရည်ရွယ်ချက် / Supplier</label>
-                  <input type="text" id="tx-purpose" placeholder="Batch အတွက် Dilute လုပ်ခြင်း (သို့) Local Supplier" class="neu-inset w-full px-3.5 py-2 text-sm" />
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Purpose / Supplier</label>
+                  <input type="text" id="tx-purpose" placeholder="e.g., Batch Dilution or Local Supplier" class="neu-inset w-full px-3.5 py-2 text-sm" />
                 </div>
                 <div class="flex items-center gap-2.5">
-                  <button type="button" id="tx-cancel-edit-btn" onclick="cancelEditTransaction()" class="hidden neu-btn px-4 py-2 text-xs font-bold">ပယ်ဖျက်မည်</button>
+                  <button type="button" id="tx-cancel-edit-btn" onclick="cancelEditTransaction()" class="hidden neu-btn px-4 py-2 text-xs font-bold">Cancel</button>
                   <button type="submit" id="tx-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
                     <i data-lucide="check" class="w-4 h-4"></i>
-                    <span>စာရင်းသွင်းမည်</span>
+                    <span>Save Record</span>
                   </button>
                 </div>
               </div>
@@ -781,8 +798,8 @@
             <div class="flex flex-wrap items-center justify-between gap-2 no-print">
               <div class="inline-flex items-center gap-1.5">
                 <button type="button" id="tx-filter-all" onclick="setTxTypeFilter('ALL')" class="neu-fab px-3.5 py-1.5 text-xs font-bold">All</button>
-                <button type="button" id="tx-filter-in" onclick="setTxTypeFilter('IN')" class="neu-btn px-3.5 py-1.5 text-xs font-bold">IN သီးသန့်</button>
-                <button type="button" id="tx-filter-out" onclick="setTxTypeFilter('OUT')" class="neu-btn px-3.5 py-1.5 text-xs font-bold">OUT သီးသန့်</button>
+                <button type="button" id="tx-filter-in" onclick="setTxTypeFilter('IN')" class="neu-btn px-3.5 py-1.5 text-xs font-bold">IN Only</button>
+                <button type="button" id="tx-filter-out" onclick="setTxTypeFilter('OUT')" class="neu-btn px-3.5 py-1.5 text-xs font-bold">OUT Only</button>
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
@@ -794,7 +811,7 @@
                   <input type="date" id="tx-filter-end" onchange="renderTransactionsTable()" class="bg-transparent text-slate-700 focus:outline-none" />
                   <button type="button" onclick="clearDateFilter('tx')" class="text-slate-400 hover:text-rose-600 px-1 cursor-pointer">&times;</button>
                 </div>
-                <input type="text" id="tx-search" oninput="renderTransactionsTable()" placeholder="Category / ပစ္စည်းအမည်"
+                <input type="text" id="tx-search" oninput="renderTransactionsTable()" placeholder="Category / Item Name"
                   class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
               </div>
             </div>
@@ -806,10 +823,10 @@
                     <th class="py-3 px-3">Date <span class="text-sky-500">▼</span></th>
                     <th class="py-3 px-3">Status</th>
                     <th class="py-3 px-3">Category</th>
-                    <th class="py-3 px-3">ပစ္စည်းအမည်</th>
+                    <th class="py-3 px-3">Item Name</th>
                     <th class="py-3 px-3">Amount</th>
-                    <th class="py-3 px-3">ရည်ရွယ်ချက် / Supplier</th>
-                    <th class="py-3 px-3 text-right">Info</th>
+                    <th class="py-3 px-3">Purpose / Supplier</th>
+                    <th class="py-3 px-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody id="transactions-table-body"></tbody>
@@ -822,10 +839,10 @@
         <section id="tab-packing" class="tab-panel hidden space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-bold text-slate-800">ထုပ်ပိုးပစ္စည်း လက်ကျန်စာရင်း (Local Packing Inventory)</h2>
-              <p class="text-xs text-slate-500">နေ့စဉ် ယူသုံးမှု (In/Out) မှတ်တမ်းနှင့် အလိုအလျောက် တိုက်ရိုက်ချိတ်ဆက်ထားပါသည်။</p>
+              <h2 class="text-base font-bold text-slate-800">Local Packing Inventory</h2>
+              <p class="text-xs text-slate-500">Automatically synced with Daily Stock In/Out logs.</p>
             </div>
-            <input type="text" id="packing-search" oninput="renderPackingTable()" placeholder="Bottle, Sticker, Box ရှာရန်..."
+            <input type="text" id="packing-search" oninput="renderPackingTable()" placeholder="Search Bottle, Sticker, Box..."
               class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm no-print" />
           </div>
 
@@ -833,7 +850,7 @@
             <table class="w-full text-left border-collapse text-sm">
               <thead>
                 <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
-                  <th class="py-3 px-3">ပစ္စည်းအမည် <span class="text-sky-500">▼</span></th>
+                  <th class="py-3 px-3">Item Name <span class="text-sky-500">▼</span></th>
                   <th class="py-3 px-3">Unit</th>
                   <th class="py-3 px-3">Opening</th>
                   <th class="py-3 px-3">In</th>
@@ -842,7 +859,7 @@
                   <th class="py-3 px-3">Reorder</th>
                   <th class="py-3 px-3">Order Qty</th>
                   <th class="py-3 px-3">Supplier</th>
-                  <th class="py-3 px-3 text-right">Info</th>
+                  <th class="py-3 px-3 text-right">Action</th>
                 </tr>
               </thead>
               <tbody id="packing-table-body"></tbody>
@@ -853,20 +870,20 @@
         <!-- 7. ERROR & TROUBLESHOOTING LOG TAB -->
         <section id="tab-errors" class="tab-panel hidden space-y-5">
           <div id="drawer-errors" class="neu-card-sm p-5 space-y-4 no-print">
-            <span id="err-form-mode-badge" class="text-xs font-bold text-sky-700">Reagent Error နှင့် ဖြေရှင်းမှု မှတ်တမ်းတင်ရန်</span>
+            <span id="err-form-mode-badge" class="text-xs font-bold text-sky-700">Log Reagent Error & Troubleshooting</span>
 
             <form id="form-error" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <input type="hidden" id="err-edit-id" value="" />
               <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ရက်စွဲ</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Date</label>
                 <input type="date" id="err-date" required class="neu-inset w-full px-3.5 py-2 text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">မြို့ (City)</label>
-                <input type="text" id="err-city" placeholder="ရန်ကုန် / မန္တလေး" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">City</label>
+                <input type="text" id="err-city" placeholder="Yangon / Mandalay" required class="neu-inset w-full px-3.5 py-2 text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ဖြစ်ပွားသည့် နေရာ</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Location / Analyzer</label>
                 <input type="text" id="err-location" placeholder="EM7100 / Cobas c-series" required class="neu-inset w-full px-3.5 py-2 text-sm" />
               </div>
               <div>
@@ -889,19 +906,19 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">အကြောင်းရင်း</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Root Cause</label>
                 <input type="text" id="err-cause" placeholder="Micro-bubble" required class="neu-inset w-full px-3.5 py-2 text-sm" />
               </div>
               <div class="sm:col-span-2 lg:col-span-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
                 <div class="flex-1">
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ဖြေရှင်းချက်</label>
-                  <input type="text" id="err-solution" placeholder="0.22 µm filter စစ်ထုတ်ခြင်း" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Solution / Action Taken</label>
+                  <input type="text" id="err-solution" placeholder="0.22 µm filtration & prime" required class="neu-inset w-full px-3.5 py-2 text-sm" />
                 </div>
                 <div class="flex items-center gap-2.5">
-                  <button type="button" id="err-cancel-edit-btn" onclick="cancelEditError()" class="hidden neu-btn px-4 py-2 text-xs font-bold">ပယ်ဖျက်မည်</button>
+                  <button type="button" id="err-cancel-edit-btn" onclick="cancelEditError()" class="hidden neu-btn px-4 py-2 text-xs font-bold">Cancel</button>
                   <button type="submit" id="err-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
                     <i data-lucide="check" class="w-4 h-4"></i>
-                    <span>စာရင်းသွင်းမည်</span>
+                    <span>Save Record</span>
                   </button>
                 </div>
               </div>
@@ -918,7 +935,7 @@
                 <input type="date" id="err-filter-end" onchange="renderErrorTable()" class="bg-transparent text-slate-700 focus:outline-none" />
                 <button type="button" onclick="clearDateFilter('err')" class="text-slate-400 hover:text-rose-600 px-1 cursor-pointer">&times;</button>
               </div>
-              <input type="text" id="err-search" oninput="renderErrorTable()" placeholder="မြို့ / နေရာ / Reagent / Lot ရှာရန်..."
+              <input type="text" id="err-search" oninput="renderErrorTable()" placeholder="Search City / Location / Reagent / Lot..."
                 class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
             </div>
 
@@ -927,15 +944,15 @@
                 <thead>
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
                     <th class="py-3 px-3">Date</th>
-                    <th class="py-3 px-3">မြို့</th>
-                    <th class="py-3 px-3">နေရာ</th>
+                    <th class="py-3 px-3">City</th>
+                    <th class="py-3 px-3">Location</th>
                     <th class="py-3 px-3">Reagent</th>
                     <th class="py-3 px-3">Lot</th>
                     <th class="py-3 px-3">Error</th>
-                    <th class="py-3 px-3">အကြောင်းရင်း</th>
-                    <th class="py-3 px-3">ဖြေရှင်းချက်</th>
+                    <th class="py-3 px-3">Root Cause</th>
+                    <th class="py-3 px-3">Solution</th>
                     <th class="py-3 px-3">Status</th>
-                    <th class="py-3 px-3 text-right">Info</th>
+                    <th class="py-3 px-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody id="error-table-body"></tbody>
@@ -947,14 +964,14 @@
         <!-- 8. REAGENT SOP TAB -->
         <section id="tab-parameters" class="tab-panel hidden space-y-5">
           <div id="drawer-parameters" class="neu-card-sm p-5 space-y-4 no-print">
-            <span id="param-form-mode-badge" class="text-xs font-bold text-sky-700">Reagent SOP စံနှုန်း ထည့်သွင်းရန်</span>
+            <span id="param-form-mode-badge" class="text-xs font-bold text-sky-700">Add Reagent SOP Standard</span>
 
             <form id="form-parameter" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <input type="hidden" id="param-edit-id" value="" />
               <div class="relative">
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Item Name</label>
                 <div class="relative flex items-center">
-                  <input type="text" id="param-name" autocomplete="off" placeholder="ပစ္စည်းအမည် ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                  <input type="text" id="param-name" autocomplete="off" placeholder="Select or type item name..." required
                     onfocus="openCombo('item-name-sop')" oninput="filterCombo('item-name-sop')" onchange="syncItemNameInput('item-name-sop')"
                     class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
                   <button type="button" onclick="toggleCombo('item-name-sop')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
@@ -967,7 +984,7 @@
               <div class="relative">
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Category</label>
                 <div class="relative flex items-center">
-                  <input type="text" id="param-category" autocomplete="off" placeholder="Category ရွေးပါ / ရိုက်ထည့်ပါ..." required
+                  <input type="text" id="param-category" autocomplete="off" placeholder="Select or type category..." required
                     onfocus="openCombo('sop-cat')" oninput="filterCombo('sop-cat')"
                     class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
                   <button type="button" onclick="toggleCombo('sop-cat')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
@@ -1008,10 +1025,10 @@
               </div>
 
               <div class="sm:col-span-2 lg:col-span-4 flex items-center justify-end gap-2.5">
-                <button type="button" id="param-cancel-edit-btn" onclick="cancelEditParameter()" class="hidden neu-btn px-4 py-2 text-xs font-bold">ပယ်ဖျက်မည်</button>
+                <button type="button" id="param-cancel-edit-btn" onclick="cancelEditParameter()" class="hidden neu-btn px-4 py-2 text-xs font-bold">Cancel</button>
                 <button type="submit" id="param-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
                   <i data-lucide="check" class="w-4 h-4"></i>
-                  <span>စာရင်းသွင်းမည်</span>
+                  <span>Save Record</span>
                 </button>
               </div>
             </form>
@@ -1023,7 +1040,7 @@
                 <i data-lucide="arrow-down-a-z" class="w-3.5 h-3.5 text-sky-600"></i>
                 <span id="sop-sort-label">A → Z Sort</span>
               </button>
-              <input type="text" id="param-search" oninput="renderParametersTable()" placeholder="ပစ္စည်းအမည် ရှာရန်..."
+              <input type="text" id="param-search" oninput="renderParametersTable()" placeholder="Search Item Name..."
                 class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
             </div>
 
@@ -1031,7 +1048,7 @@
               <table class="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
-                    <th class="py-3 px-3">ပစ္စည်းအမည် <span class="text-sky-500">▼</span></th>
+                    <th class="py-3 px-3">Item Name <span class="text-sky-500">▼</span></th>
                     <th class="py-3 px-3">Category</th>
                     <th class="py-3 px-3">Dilution</th>
                     <th class="py-3 px-3">Filtration</th>
@@ -1039,7 +1056,7 @@
                     <th class="py-3 px-3">Density</th>
                     <th class="py-3 px-3">QC Target</th>
                     <th class="py-3 px-3">Storage</th>
-                    <th class="py-3 px-3 text-right">Info</th>
+                    <th class="py-3 px-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody id="parameters-table-body"></tbody>
@@ -1052,7 +1069,7 @@
         <section id="tab-manual" class="tab-panel hidden space-y-5">
           <div id="drawer-manual" class="neu-card-sm p-5 space-y-4 no-print">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span id="manual-form-mode-badge" class="text-xs font-bold text-sky-700">Reagent Manual Parameter ထည့်သွင်းရန်</span>
+              <span id="manual-form-mode-badge" class="text-xs font-bold text-sky-700">Add Reagent Manual Parameter</span>
               <button type="button" onclick="window.print()" class="neu-btn px-3.5 py-1.5 text-xs font-bold inline-flex items-center gap-1.5">
                 <i data-lucide="printer" class="w-3.5 h-3.5 text-sky-600"></i>
                 <span>A4 Print</span>
@@ -1065,7 +1082,7 @@
               <div class="relative">
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Batch</label>
                 <div class="relative flex items-center">
-                  <input type="text" id="manual-batch" autocomplete="off" placeholder="ထုတ်လုပ်မှုမှ Batch ရွေးပါ..." required
+                  <input type="text" id="manual-batch" autocomplete="off" placeholder="Select batch from Production..." required
                     onfocus="openCombo('manual-batch')" oninput="filterCombo('manual-batch')"
                     class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
                   <button type="button" onclick="toggleCombo('manual-batch')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
@@ -1076,9 +1093,9 @@
               </div>
 
               <div class="relative">
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Item Name</label>
                 <div class="relative flex items-center">
-                  <input type="text" id="manual-reagent" autocomplete="off" placeholder="ပစ္စည်းအမည် ရွေးပါ..." required
+                  <input type="text" id="manual-reagent" autocomplete="off" placeholder="Select item name..." required
                     onfocus="openCombo('manual-reagent')" oninput="filterCombo('manual-reagent')"
                     class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
                   <button type="button" onclick="toggleCombo('manual-reagent')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
@@ -1189,10 +1206,10 @@
               </div>
 
               <div class="sm:col-span-2 flex items-end justify-end gap-2.5">
-                <button type="button" id="manual-cancel-edit-btn" onclick="cancelEditManual()" class="hidden neu-btn px-4 py-2 text-xs font-bold">ပယ်ဖျက်မည်</button>
+                <button type="button" id="manual-cancel-edit-btn" onclick="cancelEditManual()" class="hidden neu-btn px-4 py-2 text-xs font-bold">Cancel</button>
                 <button type="submit" id="manual-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
                   <i data-lucide="check" class="w-4 h-4"></i>
-                  <span>စာရင်းသွင်းမည်</span>
+                  <span>Save Record</span>
                 </button>
               </div>
             </form>
@@ -1200,7 +1217,7 @@
 
           <div class="space-y-3">
             <div class="flex justify-end no-print">
-              <input type="text" id="manual-search" oninput="renderManualTable()" placeholder="Batch, ပစ္စည်းအမည်, Method ရှာရန်..."
+              <input type="text" id="manual-search" oninput="renderManualTable()" placeholder="Search Batch, Item Name, Method..."
                 class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
             </div>
 
@@ -1209,7 +1226,7 @@
                 <thead>
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
                     <th class="py-2.5 px-2">Batch</th>
-                    <th class="py-2.5 px-2">ပစ္စည်းအမည်</th>
+                    <th class="py-2.5 px-2">Item Name</th>
                     <th class="py-2.5 px-2">Method</th>
                     <th class="py-2.5 px-2">Assay</th>
                     <th class="py-2.5 px-2">1st WL</th>
@@ -1222,7 +1239,7 @@
                     <th class="py-2.5 px-2">Blank</th>
                     <th class="py-2.5 px-2">Factor</th>
                     <th class="py-2.5 px-2">Cal Type</th>
-                    <th class="py-2.5 px-2 text-right no-print">Info</th>
+                    <th class="py-2.5 px-2 text-right no-print">Action</th>
                   </tr>
                 </thead>
                 <tbody id="manual-table-body"></tbody>
@@ -1241,13 +1258,13 @@
   <div id="packing-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="neu-card max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-800">ထုပ်ပိုးပစ္စည်း ပြင်ဆင်ရန်</h3>
+        <h3 class="text-base font-bold text-slate-800">Edit Packing Item</h3>
         <button type="button" onclick="closePackingEditModal()" class="neu-btn w-8 h-8 flex items-center justify-center font-bold">&times;</button>
       </div>
       <form id="form-edit-packing-modal" class="space-y-3">
         <input type="hidden" id="pack-edit-id" />
         <div>
-          <label class="block text-xs font-bold text-slate-500 mb-1">ပစ္စည်းအမည်</label>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Item Name</label>
           <input type="text" id="pack-edit-name" required class="neu-inset w-full px-3.5 py-2 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -1261,12 +1278,12 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-500 mb-1">Supplier / မှတ်ချက်</label>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Supplier / Notes</label>
           <input type="text" id="pack-edit-supplier" class="neu-inset w-full px-3.5 py-2 text-sm" />
         </div>
         <div class="flex justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closePackingEditModal()" class="neu-btn px-4 py-2 text-xs font-bold">ပိတ်မည်</button>
-          <button type="submit" class="neu-fab px-5 py-2 text-xs font-bold">သိမ်းမည်</button>
+          <button type="button" onclick="closePackingEditModal()" class="neu-btn px-4 py-2 text-xs font-bold">Close</button>
+          <button type="submit" class="neu-fab px-5 py-2 text-xs font-bold">Save</button>
         </div>
       </form>
     </div>
@@ -1278,7 +1295,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-800">Monthly Summary Report &amp; Export (A4)</h3>
-          <p class="text-[11px] text-slate-500">A4 Size Format ဖြင့် Print ထုတ်ယူခြင်း၊ CSV / HTML / Copy ပြုလုပ်ခြင်း</p>
+          <p class="text-[11px] text-slate-500">Print in A4 size format, or export as CSV, HTML, or Copy Text</p>
         </div>
         <button type="button" onclick="closeReportModal()" class="neu-btn w-8 h-8 flex items-center justify-center font-bold">&times;</button>
       </div>
@@ -1287,9 +1304,9 @@
           <i data-lucide="printer" class="w-3.5 h-3.5"></i>
           <span>A4 Print</span>
         </button>
-        <button type="button" onclick="exportAllCSV()" class="neu-btn px-4 py-2 text-xs font-bold">CSV ဒေါင်းလုဒ်</button>
-        <button type="button" onclick="downloadHtmlReport()" class="neu-btn px-4 py-2 text-xs font-bold">HTML Report သိမ်းမည်</button>
-        <button type="button" onclick="copyReportText()" class="neu-btn px-4 py-2 text-xs font-bold">Copy ကူးယူမည်</button>
+        <button type="button" onclick="exportAllCSV()" class="neu-btn px-4 py-2 text-xs font-bold">Download CSV</button>
+        <button type="button" onclick="downloadHtmlReport()" class="neu-btn px-4 py-2 text-xs font-bold">Save HTML Report</button>
+        <button type="button" onclick="copyReportText()" class="neu-btn px-4 py-2 text-xs font-bold">Copy Text</button>
       </div>
       <textarea id="report-preview-box" rows="11" readonly class="neu-inset w-full p-3.5 text-xs font-mono text-slate-700"></textarea>
     </div>
@@ -1299,14 +1316,24 @@
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="neu-card max-w-lg w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-800">Settings — Data Backup, Import & Clear</h3>
+        <h3 class="text-base font-bold text-slate-800">Settings — Cloud Sync, Backup & Clear</h3>
         <button type="button" onclick="closeSettingsModal()" class="neu-btn w-8 h-8 flex items-center justify-center font-bold">&times;</button>
       </div>
-      <p class="text-xs text-slate-500">လကုန်တိုင်း Backup ဖိုင် (.json) သိမ်းဆည်းထားပြီး လိုအပ်ပါက ပြန်လည် Import လုပ်ခြင်း သို့မဟုတ် All Clear ဖြင့် ဒေတာအားလုံး ရှင်းလင်းခြင်း ပြုလုပ်နိုင်ပါသည်။</p>
+      <p class="text-xs text-slate-500">Data auto-syncs with Google Sheets whenever you save or edit records. You can also manually sync or export/import a local backup file (.json).</p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button type="button" onclick="exportJsonBackup()" class="neu-fab flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold">
-          <i data-lucide="save" class="w-4 h-4"></i>
+        <button type="button" onclick="pullFromGoogleSheet(true)" class="neu-fab flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold">
+          <i data-lucide="cloud-download" class="w-4 h-4"></i>
+          <span>Sync From Google Sheet</span>
+        </button>
+
+        <button type="button" onclick="pushNowToGoogleSheet()" class="neu-btn flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-sky-700">
+          <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+          <span>Upload To Google Sheet</span>
+        </button>
+
+        <button type="button" onclick="exportJsonBackup()" class="neu-btn flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold">
+          <i data-lucide="save" class="w-4 h-4 text-sky-600"></i>
           <span>Backup Export (.json)</span>
         </button>
 
@@ -1322,18 +1349,18 @@
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
           <div>
-            <div class="text-xs font-bold text-rose-600">All Clear (လစဉ် ဒေတာအားလုံး ရှင်းလင်းရန်)</div>
-            <div class="text-[11px] text-slate-500">Backup သိမ်းပြီးမှသာ All Clear ပြုလုပ်ပါ။</div>
+            <div class="text-xs font-bold text-rose-600">All Clear (Reset All Records)</div>
+            <div class="text-[11px] text-slate-500">Please export a backup before clearing all data.</div>
           </div>
           <button type="button" id="all-clear-step1-btn" onclick="prepareAllClear()" class="neu-btn px-3.5 py-2 text-xs font-bold text-rose-600">
             All Clear
           </button>
         </div>
         <div id="all-clear-confirm-box" class="hidden flex items-center justify-between neu-inset p-3">
-          <span class="text-xs font-bold text-rose-700">မှတ်တမ်းအားလုံး ဖျက်ပစ်ရန် သေချာပါသလား?</span>
+          <span class="text-xs font-bold text-rose-700">Are you sure you want to delete all records?</span>
           <div class="flex gap-2">
-            <button type="button" onclick="cancelAllClear()" class="neu-btn px-3 py-1 text-xs font-bold">မဖျက်ပါ</button>
-            <button type="button" onclick="executeAllClear()" class="px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer">အတည်ပြု ဖျက်မည်</button>
+            <button type="button" onclick="cancelAllClear()" class="neu-btn px-3 py-1 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="executeAllClear()" class="px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer">Confirm Delete</button>
           </div>
         </div>
       </div>
@@ -1342,10 +1369,14 @@
 
   <script>
     const STORAGE_KEY = 'reagentlab_pro_v1';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzcWZSIWSyd_AhiAdfHW-rtEOJPwcKRIisdSE5ptc_gXh2s1zHs4yDlIzHZMVtGjmY-/exec';
+    const CLOUD_SYNC_KEY = 'reagentlab_pro_main';
+    let cloudPushTimer = null;
+    let isApplyingCloudData = false;
 
     const DEFAULT_PRODUCTION_CATEGORIES = ['Clinical Chemistry', 'Haematology', 'ISE / Electrolyte', 'Buffer / Diluent'];
-    const DEFAULT_PRODUCTION_UNITS = ['ဗူး', 'စုံ', 'L', 'mL'];
-    const DEFAULT_TX_UNITS = ['L', 'mL', 'g', 'pcs', 'ဗူး', 'စုံ', 'ခု', 'ပုံး'];
+    const DEFAULT_PRODUCTION_UNITS = ['Bottles', 'Sets', 'L', 'mL'];
+    const DEFAULT_TX_UNITS = ['L', 'mL', 'g', 'pcs', 'Bottles', 'Sets', 'Units', 'Boxes'];
     const DEFAULT_STOCK_CATEGORIES = ['Concentrate / Reagent', 'Filtration / Lab', 'Packing (Local)'];
     const DEFAULT_ITEM_NAMES = [
       'Creatinine Enzymatic R1 Concentrate',
@@ -1388,9 +1419,9 @@
             category: 'Clinical Chemistry',
             reagent: 'Creatinine Enzymatic R1 Concentrate',
             qty: 250,
-            unit: 'ဗူး',
+            unit: 'Bottles',
             qcStatus: 'Pass',
-            notes: '0.22 µm filter စစ်ပြီး',
+            notes: '0.22 µm filtered',
             qcChecks: [{ target: 'Abs < 0.05', range: '0.00 - 0.05', result: '0.02' }]
           },
           {
@@ -1400,7 +1431,7 @@
             category: 'Haematology',
             reagent: '5-Part Diluent Concentrate',
             qty: 60,
-            unit: 'စုံ',
+            unit: 'Sets',
             qcStatus: 'Pass',
             notes: '10-inch cartridge filtered',
             qcChecks: [{ target: 'BG < 0.2', range: '0.00 - 0.20', result: '0.11' }]
@@ -1423,25 +1454,25 @@
           { id: 'm-1', category: 'Concentrate / Reagent', name: 'Creatinine Enzymatic R1 Concentrate', unit: 'L', opening: 120, reorder: 30, supplier: 'Main Lab' },
           { id: 'm-2', category: 'Concentrate / Reagent', name: '5-Part Diluent Concentrate', unit: 'L', opening: 200, reorder: 50, supplier: 'Main Lab' },
           { id: 'm-3', category: 'Filtration / Lab', name: '0.22 µm Filter Paper', unit: 'pcs', opening: 80, reorder: 25, supplier: 'Lab Supply' },
-          { id: 'm-4', category: 'Packing (Local)', name: 'Reagent Bottles', unit: 'ဗူး', opening: 500, reorder: 200, supplier: 'Local Bottle Co.' },
-          { id: 'm-5', category: 'Packing (Local)', name: 'Product Stickers / Labels', unit: 'ခု', opening: 600, reorder: 250, supplier: 'Local Print' }
+          { id: 'm-4', category: 'Packing (Local)', name: 'Reagent Bottles', unit: 'Bottles', opening: 500, reorder: 200, supplier: 'Local Bottle Co.' },
+          { id: 'm-5', category: 'Packing (Local)', name: 'Product Stickers / Labels', unit: 'pcs', opening: 600, reorder: 250, supplier: 'Local Print' }
         ],
         transactions: [
           { id: 't-1', date: d1, type: 'OUT', category: 'Concentrate / Reagent', itemName: 'Creatinine Enzymatic R1 Concentrate', qty: 15, unit: 'L', purpose: 'Batch B-2611-05 Dilution' },
-          { id: 't-2', date: d1, type: 'OUT', category: 'Packing (Local)', itemName: 'Reagent Bottles', qty: 250, unit: 'ဗူး', purpose: 'Batch B-2611-05 Packing' },
-          { id: 't-3', date: d2, type: 'IN', category: 'Packing (Local)', itemName: 'Product Stickers / Labels', qty: 300, unit: 'ခု', purpose: 'Local Print Supplier' }
+          { id: 't-2', date: d1, type: 'OUT', category: 'Packing (Local)', itemName: 'Reagent Bottles', qty: 250, unit: 'Bottles', purpose: 'Batch B-2611-05 Packing' },
+          { id: 't-3', date: d2, type: 'IN', category: 'Packing (Local)', itemName: 'Product Stickers / Labels', qty: 300, unit: 'pcs', purpose: 'Local Print Supplier' }
         ],
         errorLogs: [
           {
             id: 'e-1',
             date: d1,
-            city: 'ရန်ကုန်',
+            city: 'Yangon',
             location: 'Lab Room A / Cobas c-series',
             reagent: 'Creatinine Enzymatic R1 Concentrate',
             lot: 'LOT-2611-05',
             code: 'High Blank',
             cause: 'Micro-bubble in line',
-            solution: '0.22 µm filter ထပ်မံစစ်ထုတ်ပြီး Prime ပြန်လုပ်ခြင်း',
+            solution: 'Re-filtered with 0.22 µm filter and primed line',
             status: 'Resolved'
           }
         ],
@@ -1485,6 +1516,94 @@
     let sopSortAsc = true;
     let currentTab = 'summary';
 
+    function setCloudSyncStatus(text) {
+      const el = document.getElementById('cloud-sync-text');
+      if (el) el.textContent = text;
+    }
+
+    async function pushNowToGoogleSheet(showNotice = true) {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        setCloudSyncStatus('Uploading...');
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            key: CLOUD_SYNC_KEY,
+            updatedAt: new Date().toISOString(),
+            payload: appData
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setCloudSyncStatus(`Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+        if (showNotice) showToast('Uploaded to Google Sheet');
+      } catch (err) {
+        console.warn('Cloud sync upload warning:', err);
+        setCloudSyncStatus('Offline (Local Saved)');
+        if (showNotice) showToast('Upload failed (saved locally)');
+      }
+    }
+
+    function scheduleCloudUpload() {
+      if (!APPS_SCRIPT_URL || isApplyingCloudData) return;
+      clearTimeout(cloudPushTimer);
+      setCloudSyncStatus('Saving...');
+      cloudPushTimer = setTimeout(() => {
+        pushNowToGoogleSheet(false);
+      }, 800);
+    }
+
+    async function pullFromGoogleSheet(showNotice = false) {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        setCloudSyncStatus('Syncing...');
+        const url = `${APPS_SCRIPT_URL}?key=${encodeURIComponent(CLOUD_SYNC_KEY)}&_t=${Date.now()}`;
+        const res = await fetch(url, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json();
+
+        const remotePayload = result && result.payload ? result.payload : result;
+        if (!remotePayload || typeof remotePayload !== 'object' || (!Array.isArray(remotePayload.productionLogs) && !Array.isArray(remotePayload.masterItems))) {
+          setCloudSyncStatus('Cloud Ready');
+          if (showNotice) showToast('No cloud records yet (local data kept)');
+          return;
+        }
+
+        const base = createInitialData();
+        isApplyingCloudData = true;
+        appData = {
+          ...base,
+          ...remotePayload,
+          productionCategories: Array.isArray(remotePayload.productionCategories) ? remotePayload.productionCategories : base.productionCategories,
+          productionUnits: Array.isArray(remotePayload.productionUnits) ? remotePayload.productionUnits : base.productionUnits,
+          txUnits: Array.isArray(remotePayload.txUnits) ? remotePayload.txUnits : base.txUnits,
+          stockCategories: Array.isArray(remotePayload.stockCategories) ? remotePayload.stockCategories : base.stockCategories,
+          itemNames: Array.isArray(remotePayload.itemNames) ? remotePayload.itemNames : base.itemNames,
+          wavelengthOptions: Array.isArray(remotePayload.wavelengthOptions) ? remotePayload.wavelengthOptions : base.wavelengthOptions,
+          assayTypes: Array.isArray(remotePayload.assayTypes) ? remotePayload.assayTypes : base.assayTypes,
+          blankTypes: Array.isArray(remotePayload.blankTypes) ? remotePayload.blankTypes : base.blankTypes,
+          calTypes: Array.isArray(remotePayload.calTypes) ? remotePayload.calTypes : base.calTypes,
+          productionLogs: Array.isArray(remotePayload.productionLogs) ? remotePayload.productionLogs : [],
+          qcDetails: Array.isArray(remotePayload.qcDetails) ? remotePayload.qcDetails : [],
+          masterItems: Array.isArray(remotePayload.masterItems) ? remotePayload.masterItems : [],
+          transactions: Array.isArray(remotePayload.transactions) ? remotePayload.transactions : [],
+          errorLogs: Array.isArray(remotePayload.errorLogs) ? remotePayload.errorLogs : [],
+          parameters: Array.isArray(remotePayload.parameters) ? remotePayload.parameters : [],
+          manuals: Array.isArray(remotePayload.manuals) ? remotePayload.manuals : []
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        refreshAllViews();
+        setCloudSyncStatus(`Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+        if (showNotice) showToast('Synced from Google Sheet');
+      } catch (err) {
+        console.warn('Cloud sync pull warning:', err);
+        setCloudSyncStatus('Offline (Local Mode)');
+        if (showNotice) showToast('Could not pull from Google Sheet');
+      } finally {
+        isApplyingCloudData = false;
+      }
+    }
+
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1519,6 +1638,7 @@
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        scheduleCloudUpload();
       } catch (err) {
         console.error(err);
       }
@@ -1557,7 +1677,6 @@
       if (existingIndex === -1) {
         appData.itemNames.push(trimmed);
       } else {
-        // Normalize casing/spelling to the canonical existing item name to avoid duplicate drift
         appData.itemNames[existingIndex] = appData.itemNames[existingIndex].trim();
         return appData.itemNames[existingIndex];
       }
@@ -1623,7 +1742,7 @@
       const target = document.getElementById(`tab-${tabId}`);
       if (target) target.classList.remove('hidden');
 
-      let activeTitle = 'လစဉ် အကျဉ်းချုပ်';
+      let activeTitle = 'Monthly Summary';
       document.querySelectorAll('.folder-tab').forEach(btn => {
         const isMatch = btn.dataset.tab === tabId;
         btn.classList.toggle('active', isMatch);
@@ -1793,13 +1912,13 @@
       if (type === 'tx-unit') return renderOptionListCombo(menu, type, appData.txUnits, q, 'Unit');
       if (type === 'stock-cat' || type === 'tx-cat') return renderOptionListCombo(menu, type, appData.stockCategories, q, 'Category');
       if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'tx-item'].includes(type)) {
-        return renderOptionListCombo(menu, type, appData.itemNames, q, 'ပစ္စည်းအမည်');
+        return renderOptionListCombo(menu, type, appData.itemNames, q, 'Item Name');
       }
       if (type === 'manual-batch') {
         const editId = document.getElementById('manual-edit-id')?.value || '';
         const batches = getEligibleManualBatches(editId).filter(b => !q || b.toLowerCase().includes(q));
         if (!batches.length) {
-          menu.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">ထုတ်လုပ်မှု Tab မှ ရွေးချယ်နိုင်သော Batch မရှိပါ</div>`;
+          menu.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">No available batches found from Production</div>`;
           return;
         }
         menu.innerHTML = batches.map(b => `
@@ -1816,7 +1935,7 @@
         const pairs = getEligibleManualPairs(editId, batchVal);
         const uniqueReagents = Array.from(new Set(pairs.map(p => p.reagent))).filter(r => !q || r.toLowerCase().includes(q));
         if (!uniqueReagents.length) {
-          menu.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">ရွေးချယ်နိုင်သော ပစ္စည်းအမည် မရှိပါ</div>`;
+          menu.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">No available item names found</div>`;
           return;
         }
         menu.innerHTML = uniqueReagents.map(r => `
@@ -1836,14 +1955,14 @@
     function renderOptionListCombo(menu, type, list, q, label) {
       const filtered = (list || []).filter(item => !q || item.toLowerCase().includes(q));
       if (!filtered.length) {
-        menu.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">ရိုက်ထည့်ထားသော ${label} ကို Save လျှင် စာရင်းထဲ ထည့်ပေးပါမည်</div>`;
+        menu.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">New ${label} will be added to the list upon saving</div>`;
         return;
       }
       menu.innerHTML = filtered.map(item => `
         <div class="flex items-center justify-between gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-sky-50 hover:text-sky-700 cursor-pointer"
              onmousedown="event.preventDefault(); selectComboValue('${type}', '${escapeAttr(item)}')">
           <span class="truncate">${escapeHtml(item)}</span>
-          <button type="button" title="စာရင်းမှ ဖျက်ရန်"
+          <button type="button" title="Remove from list"
                   onmousedown="event.preventDefault(); event.stopPropagation(); deleteComboItem('${type}', '${escapeAttr(item)}')"
                   class="text-slate-400 hover:text-rose-600 font-bold text-xs px-1.5 py-0.5 rounded hover:bg-rose-50 transition cursor-pointer">
             &times;
@@ -1969,7 +2088,7 @@
       const category = document.getElementById('prod-category').value.trim();
       const reagent = document.getElementById('prod-reagent').value.trim();
       const qty = parseFloat(document.getElementById('prod-qty').value) || 0;
-      const unit = document.getElementById('prod-unit').value.trim() || 'ဗူး';
+      const unit = document.getElementById('prod-unit').value.trim() || 'Bottles';
       const qcStatus = document.getElementById('prod-qc-status').value;
       const notes = document.getElementById('prod-notes').value.trim();
       const qcChecks = collectProdQcRows();
@@ -1981,10 +2100,10 @@
       if (editId) {
         const idx = appData.productionLogs.findIndex(p => p.id === editId);
         if (idx !== -1) appData.productionLogs[idx] = { ...appData.productionLogs[idx], date, batch, category, reagent: canonicalReagent, qty, unit, qcStatus, notes, qcChecks };
-        showToast('ထုတ်လုပ်မှု မှတ်တမ်း ပြင်ဆင်ပြီးပါပြီ');
+        showToast('Production record updated');
       } else {
         appData.productionLogs.unshift({ id: 'p-' + Date.now(), date, batch, category, reagent: canonicalReagent, qty, unit, qcStatus, notes, qcChecks });
-        showToast('ထုတ်လုပ်မှု မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ');
+        showToast('Production record saved');
       }
 
       saveData();
@@ -2006,7 +2125,7 @@
       document.getElementById('prod-qc-status').value = item.qcStatus;
       document.getElementById('prod-notes').value = item.notes || '';
       resetProdQcRows(item.qcChecks || []);
-      document.getElementById('prod-form-mode-badge').textContent = 'မှတ်တမ်း ပြင်ဆင်နေသည်';
+      document.getElementById('prod-form-mode-badge').textContent = 'Editing Production Record';
       document.getElementById('prod-cancel-edit-btn').classList.remove('hidden');
       document.getElementById('form-production').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -2018,7 +2137,7 @@
       document.getElementById('prod-qty').value = '';
       document.getElementById('prod-notes').value = '';
       resetProdQcRows([{ target: '', range: '', result: '' }]);
-      document.getElementById('prod-form-mode-badge').textContent = 'ထုတ်လုပ်မှုနှင့် QC မှတ်တမ်း ထည့်သွင်းရန်';
+      document.getElementById('prod-form-mode-badge').textContent = 'Add Production & QC Record';
       document.getElementById('prod-cancel-edit-btn').classList.add('hidden');
     }
 
@@ -2026,7 +2145,7 @@
       appData.productionLogs = appData.productionLogs.filter(p => p.id !== id);
       saveData();
       refreshAllViews();
-      showToast('ဖျက်လိုက်ပါပြီ');
+      showToast('Record deleted');
     }
 
     document.getElementById('form-qc-detail').addEventListener('submit', (e) => {
@@ -2045,10 +2164,10 @@
       if (editId) {
         const idx = appData.qcDetails.findIndex(q => q.id === editId);
         if (idx !== -1) appData.qcDetails[idx] = { ...appData.qcDetails[idx], date, batch, item: canonicalItem, param, target, result, status, notes };
-        showToast('QC မှတ်တမ်း ပြင်ဆင်ပြီးပါပြီ');
+        showToast('QC record updated');
       } else {
         appData.qcDetails.unshift({ id: 'q-' + Date.now(), date, batch, item: canonicalItem, param, target, result, status, notes });
-        showToast('QC မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ');
+        showToast('QC record saved');
       }
 
       saveData();
@@ -2069,7 +2188,7 @@
       document.getElementById('qc-result').value = q.result;
       document.getElementById('qc-status').value = q.status;
       document.getElementById('qc-notes').value = q.notes || '';
-      document.getElementById('qc-form-mode-badge').textContent = 'QC ပြင်ဆင်နေသည်';
+      document.getElementById('qc-form-mode-badge').textContent = 'Editing QC Record';
       document.getElementById('qc-cancel-edit-btn').classList.remove('hidden');
       document.getElementById('form-qc-detail').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -2077,7 +2196,7 @@
     function cancelEditQc() {
       document.getElementById('qc-edit-id').value = '';
       ['qc-batch', 'qc-item', 'qc-param', 'qc-target', 'qc-result', 'qc-notes'].forEach(id => (document.getElementById(id).value = ''));
-      document.getElementById('qc-form-mode-badge').textContent = 'Batch & Item QC စစ်ဆေးချက် ထည့်သွင်းရန်';
+      document.getElementById('qc-form-mode-badge').textContent = 'Add Batch & Item QC Check';
       document.getElementById('qc-cancel-edit-btn').classList.add('hidden');
     }
 
@@ -2085,7 +2204,7 @@
       appData.qcDetails = appData.qcDetails.filter(q => q.id !== id);
       saveData();
       refreshAllViews();
-      showToast('ဖျက်လိုက်ပါပြီ');
+      showToast('Record deleted');
     }
 
     function computeItemStock(item) {
@@ -2122,10 +2241,10 @@
       if (editId) {
         const idx = appData.masterItems.findIndex(m => m.id === editId);
         if (idx !== -1) appData.masterItems[idx] = { ...appData.masterItems[idx], category, name, unit, opening, reorder, supplier };
-        showToast('Master Stock ပြင်ဆင်ပြီးပါပြီ');
+        showToast('Master Stock updated');
       } else {
         appData.masterItems.unshift({ id: 'm-' + Date.now(), category, name, unit, opening, reorder, supplier });
-        showToast('Master Stock ထည့်သွင်းပြီးပါပြီ');
+        showToast('Master Stock added');
       }
 
       saveData();
@@ -2144,7 +2263,7 @@
       document.getElementById('item-opening').value = m.opening;
       document.getElementById('item-reorder').value = m.reorder;
       document.getElementById('item-supplier').value = m.supplier || '';
-      document.getElementById('stock-form-mode-badge').textContent = 'ပစ္စည်း ပြင်ဆင်နေသည်';
+      document.getElementById('stock-form-mode-badge').textContent = 'Editing Master Stock Item';
       document.getElementById('stock-cancel-edit-btn').classList.remove('hidden');
       document.getElementById('form-master-item').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -2155,7 +2274,7 @@
       document.getElementById('item-opening').value = '0';
       document.getElementById('item-reorder').value = '10';
       document.getElementById('item-supplier').value = '';
-      document.getElementById('stock-form-mode-badge').textContent = 'Master Stock ပစ္စည်း ထည့်သွင်း / ပြင်ဆင်ရန်';
+      document.getElementById('stock-form-mode-badge').textContent = 'Add / Edit Master Stock Item';
       document.getElementById('stock-cancel-edit-btn').classList.add('hidden');
     }
 
@@ -2163,7 +2282,7 @@
       appData.masterItems = appData.masterItems.filter(m => m.id !== id);
       saveData();
       refreshAllViews();
-      showToast('ဖျက်လိုက်ပါပြီ');
+      showToast('Record deleted');
     }
 
     document.getElementById('form-transaction').addEventListener('submit', (e) => {
@@ -2197,10 +2316,10 @@
       if (editId) {
         const idx = appData.transactions.findIndex(t => t.id === editId);
         if (idx !== -1) appData.transactions[idx] = { ...appData.transactions[idx], date, type, category, itemName: canonicalItemName, qty, unit, purpose };
-        showToast('In / Out ပြင်ဆင်ပြီးပါပြီ');
+        showToast('Stock In/Out record updated');
       } else {
         appData.transactions.unshift({ id: 't-' + Date.now(), date, type, category, itemName: canonicalItemName, qty, unit, purpose });
-        showToast('In / Out သိမ်းဆည်းပြီးပါပြီ');
+        showToast('Stock In/Out record saved');
       }
 
       saveData();
@@ -2220,7 +2339,7 @@
       document.getElementById('tx-qty').value = tx.qty;
       document.getElementById('tx-unit').value = tx.unit;
       document.getElementById('tx-purpose').value = tx.purpose || '';
-      document.getElementById('tx-form-mode-badge').textContent = 'In / Out ပြင်ဆင်နေသည်';
+      document.getElementById('tx-form-mode-badge').textContent = 'Editing Stock In/Out Record';
       document.getElementById('tx-cancel-edit-btn').classList.remove('hidden');
       document.getElementById('form-transaction').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -2230,7 +2349,7 @@
       document.getElementById('tx-item-name').value = '';
       document.getElementById('tx-qty').value = '';
       document.getElementById('tx-purpose').value = '';
-      document.getElementById('tx-form-mode-badge').textContent = 'Stock အဝင် (IN) / ယူသုံးမှု (OUT) မှတ်တမ်းတင်ရန်';
+      document.getElementById('tx-form-mode-badge').textContent = 'Log Stock In (IN) / Usage (OUT)';
       document.getElementById('tx-cancel-edit-btn').classList.add('hidden');
     }
 
@@ -2238,7 +2357,7 @@
       appData.transactions = appData.transactions.filter(t => t.id !== id);
       saveData();
       refreshAllViews();
-      showToast('ဖျက်လိုက်ပါပြီ');
+      showToast('Record deleted');
     }
 
     function setTxTypeFilter(type) {
@@ -2282,7 +2401,7 @@
         registerItemName(newName);
         saveData();
         refreshAllViews();
-        showToast('သိမ်းဆည်းပြီးပါပြီ');
+        showToast('Packing item updated');
       }
       closePackingEditModal();
     });
@@ -2304,10 +2423,10 @@
       if (editId) {
         const idx = appData.errorLogs.findIndex(x => x.id === editId);
         if (idx !== -1) appData.errorLogs[idx] = { ...appData.errorLogs[idx], date, city, location, reagent, lot, code, status, cause, solution };
-        showToast('Error မှတ်တမ်း ပြင်ဆင်ပြီးပါပြီ');
+        showToast('Error log updated');
       } else {
         appData.errorLogs.unshift({ id: 'e-' + Date.now(), date, city, location, reagent, lot, code, status, cause, solution });
-        showToast('Error မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ');
+        showToast('Error log saved');
       }
 
       saveData();
@@ -2329,7 +2448,7 @@
       document.getElementById('err-status').value = e.status || 'Resolved';
       document.getElementById('err-cause').value = e.cause || '';
       document.getElementById('err-solution').value = e.solution || '';
-      document.getElementById('err-form-mode-badge').textContent = 'Error ပြင်ဆင်နေသည်';
+      document.getElementById('err-form-mode-badge').textContent = 'Editing Error Log';
       document.getElementById('err-cancel-edit-btn').classList.remove('hidden');
       document.getElementById('form-error').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -2337,7 +2456,7 @@
     function cancelEditError() {
       document.getElementById('err-edit-id').value = '';
       ['err-city', 'err-location', 'err-reagent', 'err-lot', 'err-code', 'err-cause', 'err-solution'].forEach(id => (document.getElementById(id).value = ''));
-      document.getElementById('err-form-mode-badge').textContent = 'Reagent Error နှင့် ဖြေရှင်းမှု မှတ်တမ်းတင်ရန်';
+      document.getElementById('err-form-mode-badge').textContent = 'Log Reagent Error & Troubleshooting';
       document.getElementById('err-cancel-edit-btn').classList.add('hidden');
     }
 
@@ -2345,7 +2464,7 @@
       appData.errorLogs = appData.errorLogs.filter(x => x.id !== id);
       saveData();
       refreshAllViews();
-      showToast('ဖျက်လိုက်ပါပြီ');
+      showToast('Record deleted');
     }
 
     document.getElementById('form-parameter').addEventListener('submit', (e) => {
@@ -2365,10 +2484,10 @@
       if (editId) {
         const idx = appData.parameters.findIndex(p => p.id === editId);
         if (idx !== -1) appData.parameters[idx] = { ...appData.parameters[idx], name: canonicalName, category, dilution, filtration, ph, conductivity, qcTarget, storage };
-        showToast('Reagent SOP ပြင်ဆင်ပြီးပါပြီ');
+        showToast('Reagent SOP updated');
       } else {
         appData.parameters.unshift({ id: 's-' + Date.now(), name: canonicalName, category, dilution, filtration, ph, conductivity, qcTarget, storage });
-        showToast('Reagent SOP သိမ်းဆည်းပြီးပါပြီ');
+        showToast('Reagent SOP saved');
       }
 
       saveData();
@@ -2389,7 +2508,7 @@
       document.getElementById('param-conductivity').value = p.conductivity;
       document.getElementById('param-qc-target').value = p.qcTarget;
       document.getElementById('param-storage').value = p.storage;
-      document.getElementById('param-form-mode-badge').textContent = 'SOP ပြင်ဆင်နေသည်';
+      document.getElementById('param-form-mode-badge').textContent = 'Editing Reagent SOP';
       document.getElementById('param-cancel-edit-btn').classList.remove('hidden');
       document.getElementById('form-parameter').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -2397,7 +2516,7 @@
     function cancelEditParameter() {
       document.getElementById('param-edit-id').value = '';
       ['param-name', 'param-category', 'param-dilution', 'param-filtration', 'param-ph', 'param-conductivity', 'param-qc-target', 'param-storage'].forEach(id => (document.getElementById(id).value = ''));
-      document.getElementById('param-form-mode-badge').textContent = 'Reagent SOP စံနှုန်း ထည့်သွင်းရန်';
+      document.getElementById('param-form-mode-badge').textContent = 'Add Reagent SOP Standard';
       document.getElementById('param-cancel-edit-btn').classList.add('hidden');
     }
 
@@ -2405,7 +2524,7 @@
       appData.parameters = appData.parameters.filter(p => p.id !== id);
       saveData();
       refreshAllViews();
-      showToast('ဖျက်လိုက်ပါပြီ');
+      showToast('Record deleted');
     }
 
     function selectSopForQc(id) {
@@ -2448,7 +2567,7 @@
       if (batchEl && !batchEl.value) batchEl.focus();
       else document.getElementById('qc-result')?.focus();
 
-      showToast(`"${sop.name}" SOP မှ QC စစ်ဆေးချက်သို့ Auto-fill ဖြည့်ပြီးပါပြီ`);
+      showToast(`Auto-filled QC form from "${sop.name}" SOP`);
     }
 
     function toggleSopSort() {
@@ -2475,12 +2594,34 @@
       const factor = document.getElementById('manual-factor').value.trim();
       const calType = document.getElementById('manual-cal-type').value.trim();
 
+      const parseNumericVal = (val) => {
+        if (!val || /^none$/i.test(val)) return NaN;
+        const m = String(val).match(/-?\d+(\.\d+)?/);
+        return m ? parseFloat(m[0]) : NaN;
+      };
+
+      const pWlNum = parseNumericVal(primaryWl);
+      const sWlNum = parseNumericVal(secWl);
+      if (!isNaN(pWlNum) && !isNaN(sWlNum) && pWlNum >= sWlNum) {
+        showToast('Primary Wavelength must be less than Sec Wavelength (cannot be greater or equal)');
+        document.getElementById('manual-primary-wl')?.focus();
+        return;
+      }
+
+      const startNum = parseNumericVal(startPoint);
+      const endNum = parseNumericVal(endPoint);
+      if (!isNaN(startNum) && !isNaN(endNum) && startNum >= endNum) {
+        showToast('Start Point must be less than End Point (cannot be greater or equal)');
+        document.getElementById('manual-start-point')?.focus();
+        return;
+      }
+
       const existsInProduction = (appData.productionLogs || []).some(
         p => (p.batch || '').trim().toLowerCase() === batch.toLowerCase() &&
              (p.reagent || '').trim().toLowerCase() === reagent.toLowerCase()
       );
       if (!existsInProduction) {
-        showToast('ထုတ်လုပ်မှု Tab တွင် အသစ်ထည့်သွင်းထားသော Batch နှင့် ပစ္စည်းအမည်ကိုသာ ရွေးချယ်နိုင်ပါသည်');
+        showToast('Please select a valid Batch and Item Name from the Production tab');
         return;
       }
 
@@ -2490,7 +2631,7 @@
               ((m.batch || '').trim().toLowerCase() === batch.toLowerCase() && (m.reagent || '').trim().toLowerCase() === reagent.toLowerCase()))
       );
       if (duplicate) {
-        showToast('ဤ Batch / ပစ္စည်းအတွက် Reagent Manual ထည့်ပြီးသား ဖြစ်ပါသည် (Edit ဖြင့် ပြန်ပြင်နိုင်ပါသည်)');
+        showToast('Reagent Manual already exists for this Batch / Item (use Edit to modify)');
         return;
       }
 
@@ -2509,14 +2650,14 @@
             startPoint, endPoint, sampleVol, r1Vol, r2Vol, blankType, factor, calType
           };
         }
-        showToast('Reagent Manual ပြင်ဆင်ပြီးပါပြီ');
+        showToast('Reagent Manual updated');
       } else {
         appData.manuals.unshift({
           id: 'mn-' + Date.now(),
           batch, reagent, method, assayType, primaryWl, secWl,
           startPoint, endPoint, sampleVol, r1Vol, r2Vol, blankType, factor, calType
         });
-        showToast('Reagent Manual သိမ်းဆည်းပြီးပါပြီ');
+        showToast('Reagent Manual saved');
       }
 
       saveData();
@@ -2543,7 +2684,7 @@
       document.getElementById('manual-blank-type').value = m.blankType;
       document.getElementById('manual-factor').value = m.factor;
       document.getElementById('manual-cal-type').value = m.calType;
-      document.getElementById('manual-form-mode-badge').textContent = 'Manual ပြင်ဆင်နေသည်';
+      document.getElementById('manual-form-mode-badge').textContent = 'Editing Reagent Manual';
       document.getElementById('manual-cancel-edit-btn').classList.remove('hidden');
       document.getElementById('form-manual').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -2553,7 +2694,7 @@
       ['manual-batch', 'manual-reagent', 'manual-method', 'manual-assay-type', 'manual-primary-wl',
        'manual-sec-wl', 'manual-start-point', 'manual-end-point', 'manual-sample-vol', 'manual-r1-vol',
        'manual-r2-vol', 'manual-blank-type', 'manual-factor', 'manual-cal-type'].forEach(id => (document.getElementById(id).value = ''));
-      document.getElementById('manual-form-mode-badge').textContent = 'Reagent Manual Parameter ထည့်သွင်းရန်';
+      document.getElementById('manual-form-mode-badge').textContent = 'Add Reagent Manual Parameter';
       document.getElementById('manual-cancel-edit-btn').classList.add('hidden');
     }
 
@@ -2561,7 +2702,7 @@
       appData.manuals = appData.manuals.filter(m => m.id !== id);
       saveData();
       refreshAllViews();
-      showToast('ဖျက်လိုက်ပါပြီ');
+      showToast('Record deleted');
     }
 
     // Render Functions
@@ -2615,7 +2756,7 @@
       const lowList = document.getElementById('summary-low-stock-list');
       if (lowList) {
         lowList.innerHTML = !lowStockItems.length
-          ? `<div class="py-6 text-center text-xs text-slate-400">Reorder Level အောက် ရောက်နေသော ပစ္စည်း မရှိပါ</div>`
+          ? `<div class="py-6 text-center text-xs text-slate-400">No items below reorder level</div>`
           : lowStockItems.map(s => `
               <div class="py-2.5 neu-row flex items-center justify-between gap-2">
                 <div>
@@ -2630,7 +2771,7 @@
       const recentBox = document.getElementById('summary-recent-batches');
       if (recentBox) {
         recentBox.innerHTML = !monthProds.length
-          ? `<div class="py-6 text-center text-xs text-slate-400">ထုတ်လုပ်မှု မှတ်တမ်း မရှိသေးပါ</div>`
+          ? `<div class="py-6 text-center text-xs text-slate-400">No production records found for this month</div>`
           : monthProds.slice(0, 5).map(p => `
               <div class="py-2.5 neu-row flex items-center justify-between gap-2">
                 <div>
@@ -2659,7 +2800,7 @@
       });
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">ထုတ်လုပ်မှု မှတ်တမ်း မရှိပါ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">No production records found</td></tr>`;
         return;
       }
 
@@ -2704,7 +2845,7 @@
       });
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">Batch & Item QC မှတ်တမ်း မရှိပါ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">No Batch & Item QC records found</td></tr>`;
         return;
       }
 
@@ -2734,7 +2875,7 @@
       if (catSelect) {
         const current = catSelect.value || 'ALL';
         const cats = Array.from(new Set([...appData.stockCategories, ...appData.masterItems.map(m => m.category)]));
-        catSelect.innerHTML = `<option value="ALL">အမျိုးအစား အားလုံး</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        catSelect.innerHTML = `<option value="ALL">All Categories</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
         catSelect.value = cats.includes(current) ? current : 'ALL';
       }
 
@@ -2750,7 +2891,7 @@
       });
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-400">Stock ပစ္စည်း မရှိပါ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-400">No stock items found</td></tr>`;
         return;
       }
 
@@ -2794,7 +2935,7 @@
       });
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-xs text-slate-400">နေ့စဉ် ယူသုံးမှု မှတ်တမ်း မရှိပါ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-xs text-slate-400">No daily stock transactions found</td></tr>`;
         return;
       }
 
@@ -2831,7 +2972,7 @@
       });
 
       if (!packingItems.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-400">ထုပ်ပိုးပစ္စည်း မှတ်တမ်း မရှိပါ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-400">No packing items found</td></tr>`;
         return;
       }
 
@@ -2872,7 +3013,7 @@
       });
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-400">Error မှတ်တမ်း မရှိပါ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-400">No error logs found</td></tr>`;
         return;
       }
 
@@ -2908,12 +3049,12 @@
         .sort((a, b) => sopSortAsc ? (a.name || '').localeCompare(b.name || '') : (b.name || '').localeCompare(a.name || ''));
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">Reagent SOP မှတ်တမ်း မရှိပါ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">No Reagent SOP records found</td></tr>`;
         return;
       }
 
       tbody.innerHTML = rows.map(p => `
-        <tr class="neu-row cursor-pointer group" onclick="selectSopForQc('${p.id}')" title="နှိပ်၍ Batch & Item QC သို့ Auto-fill ထည့်သွင်းရန်">
+        <tr class="neu-row cursor-pointer group" onclick="selectSopForQc('${p.id}')" title="Click to auto-fill Batch & Item QC">
           <td class="py-3 px-3 font-bold text-slate-800 group-hover:text-sky-600 transition-colors">${escapeHtml(p.name)}</td>
           <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(p.category)}</td>
           <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(p.dilution)}</td>
@@ -2923,7 +3064,7 @@
           <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(p.qcTarget)}</td>
           <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(p.storage)}</td>
           <td class="py-3 px-3 text-right whitespace-nowrap space-x-1" onclick="event.stopPropagation()">
-            <button type="button" onclick="selectSopForQc('${p.id}')" class="neu-btn px-2 py-0.5 text-[11px] font-bold text-sky-600 cursor-pointer" title="QC စစ်ဆေးရန်">+ QC</button>
+            <button type="button" onclick="selectSopForQc('${p.id}')" class="neu-btn px-2 py-0.5 text-[11px] font-bold text-sky-600 cursor-pointer" title="Run QC">+ QC</button>
             <button type="button" onclick="editParameter('${p.id}')" class="neu-info-dot cursor-pointer" title="Edit">i</button>
             <button type="button" onclick="deleteParameter('${p.id}')" class="text-slate-400 hover:text-rose-600 px-1.5 text-xs font-bold cursor-pointer" title="Delete">&times;</button>
           </td>
@@ -2942,7 +3083,7 @@
       });
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="15" class="py-8 text-center text-xs text-slate-400">Reagent Manual မှတ်တမ်း မရှိပါ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="15" class="py-8 text-center text-xs text-slate-400">No Reagent Manual records found</td></tr>`;
         return;
       }
 
@@ -3000,7 +3141,7 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       } catch (err) {
-        showToast('ဖိုင်ဒေါင်းလုဒ် လုပ်ရာတွင် အခက်အခဲ ရှိပါသည်');
+        showToast('Failed to download file');
       }
     }
 
@@ -3012,7 +3153,7 @@
       appData.transactions.forEach(t => lines.push(['TRANSACTION', t.date, t.type, t.category, t.itemName, t.qty, t.unit, t.purpose || ''].map(csvEscape).join(',')));
       appData.errorLogs.forEach(e => lines.push(['ERROR_LOG', e.date, e.lot || '', `${e.city || ''} / ${e.location || ''}`, e.reagent || '', e.code || '', e.solution || '', e.status || ''].map(csvEscape).join(',')));
       downloadTextFile(`ReagentLab_Report_${getSelectedMonth()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
-      showToast('CSV ဖိုင် ထုတ်ယူပြီးပါပြီ');
+      showToast('CSV file exported');
     }
 
     function buildReportText() {
@@ -3048,9 +3189,9 @@
     }
 
     function downloadHtmlReport() {
-      const html = `<!DOCTYPE html><html lang="my"><head><meta charset="UTF-8"><title>Report ${escapeHtml(getSelectedMonth())}</title></head><body><pre>${escapeHtml(buildReportText())}</pre></body></html>`;
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Report ${escapeHtml(getSelectedMonth())}</title></head><body><pre>${escapeHtml(buildReportText())}</pre></body></html>`;
       downloadTextFile(`ReagentLab_Summary_${getSelectedMonth()}.html`, html, 'text/html;charset=utf-8;');
-      showToast('HTML Report ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
+      showToast('HTML Report saved');
     }
 
     function copyReportText() {
@@ -3059,9 +3200,9 @@
       box.select();
       try {
         document.execCommand('copy');
-        showToast('Report စာသားကို ကူးယူပြီးပါပြီ');
+        showToast('Report text copied to clipboard');
       } catch (err) {
-        showToast('ကူးယူရန် မအောင်မြင်ပါ');
+        showToast('Failed to copy text');
       }
     }
 
@@ -3077,7 +3218,7 @@
     function exportJsonBackup() {
       const stamp = new Date().toISOString().slice(0, 10);
       downloadTextFile(`ReagentLab_Backup_${stamp}.json`, JSON.stringify(appData, null, 2), 'application/json;charset=utf-8;');
-      showToast('Backup JSON ဖိုင် ထုတ်ယူပြီးပါပြီ');
+      showToast('Backup JSON exported');
     }
 
     function handleImportBackup(event) {
@@ -3112,9 +3253,9 @@
           saveData();
           refreshAllViews();
           closeSettingsModal();
-          showToast('Backup ဒေတာများကို ပြန်လည်ထည့်သွင်းပြီးပါပြီ');
+          showToast('Backup data imported successfully');
         } catch (err) {
-          showToast('မှန်ကန်သော JSON Backup ဖိုင် မဟုတ်ပါ');
+          showToast('Invalid JSON backup file');
         }
       };
       reader.readAsText(file);
@@ -3144,7 +3285,7 @@
       cancelAllClear();
       closeSettingsModal();
       refreshAllViews();
-      showToast('ဒေတာအားလုံးကို ရှင်းလင်းပြီးပါပြီ');
+      showToast('All data cleared');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -3160,6 +3301,7 @@
 
       resetProdQcRows([{ target: '', range: '', result: '' }]);
       refreshAllViews();
+      pullFromGoogleSheet(false);
       lucide.createIcons();
     });
   </script>
