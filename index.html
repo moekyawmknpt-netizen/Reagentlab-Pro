@@ -254,40 +254,90 @@
   <div class="max-w-[1280px] w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 space-y-5">
 
     <!-- TOP NEUMORPHIC HEADER -->
-    <header class="neu-card px-5 sm:px-7 pt-5 pb-6 space-y-4 no-print">
-      <!-- Top Bar: Geometric Brand Logo & Utility Icons -->
+    <header class="neu-card px-5 sm:px-7 pt-5 pb-6 space-y-4 no-print relative z-40">
+      <!-- Top Bar: Geometric Brand Logo (Dropdown Trigger) & Utility Icons -->
       <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <!-- Geometric Neumorphic Logo Icon -->
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-[#e3e8ee] shadow-[4px_4px_8px_#c5cdd6,-4px_-4px_8px_#ffffff]">
-            <svg viewBox="0 0 32 32" class="w-6 h-6 text-slate-800" fill="currentColor">
-              <polygon points="16,3 6,16 14,16 18,10 22,16 26,16" />
-              <polygon points="7,19 25,19 16,29" />
-            </svg>
-          </div>
-          <div>
-            <div class="text-sm font-extrabold tracking-tight text-slate-800">ReagentLab Pro</div>
-            <div class="text-[11px] text-slate-500">Clinical Reagent QC & Inventory</div>
-          </div>
+        <div class="relative" id="brand-nav-wrapper">
+          <button type="button" id="brand-menu-trigger" onclick="toggleBrandNavMenu(event)"
+            title="Click to open Navigation Menu"
+            class="neu-btn px-3 py-2 flex items-center gap-3 text-left group">
+            <!-- Geometric Neumorphic Logo Icon -->
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-[#e3e8ee] shadow-[inset_2px_2px_5px_#c5cdd6,inset_-2px_-2px_5px_#ffffff] group-hover:text-sky-600 transition-colors">
+              <svg viewBox="0 0 32 32" class="w-6 h-6 text-slate-800 group-hover:text-sky-600 transition-colors" fill="currentColor">
+                <polygon points="16,3 6,16 14,16 18,10 22,16 26,16" />
+                <polygon points="7,19 25,19 16,29" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-extrabold tracking-tight text-slate-800 group-hover:text-sky-700 transition-colors">ReagentLab Pro</span>
+                <i data-lucide="chevron-down" id="brand-menu-chevron" class="w-4 h-4 text-sky-600 transition-transform duration-200"></i>
+              </div>
+              <div class="text-[11px] text-slate-500">Clinical Reagent QC &amp; Inventory</div>
+            </div>
+          </button>
+
+          <!-- Vertical Dropdown Navigation Menu under Logo -->
+          <nav id="brand-dropdown-menu" aria-label="Module Navigation"
+            class="hidden absolute left-0 top-full mt-3 w-64 sm:w-72 neu-card p-2.5 space-y-1 z-50">
+            <div class="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+              Select Workspace Module
+            </div>
+            <button type="button" data-tab="summary" data-title="Monthly Summary" onclick="selectBrandNavTab('summary')"
+              class="brand-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><i data-lucide="layout-dashboard" class="w-4 h-4 text-sky-600"></i><span>Monthly Summary</span></span>
+              <span class="nav-active-dot w-2 h-2 rounded-full bg-sky-500"></span>
+            </button>
+            <button type="button" data-tab="production" data-title="Production & QC Log" onclick="selectBrandNavTab('production')"
+              class="brand-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><i data-lucide="flask-conical" class="w-4 h-4 text-sky-600"></i><span>Production &amp; QC Log</span></span>
+              <span class="nav-active-dot hidden w-2 h-2 rounded-full bg-sky-500"></span>
+            </button>
+            <button type="button" data-tab="qc-detail" data-title="Batch & Item QC" onclick="selectBrandNavTab('qc-detail')"
+              class="brand-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-600"></i><span>Batch &amp; Item QC</span></span>
+              <span class="nav-active-dot hidden w-2 h-2 rounded-full bg-sky-500"></span>
+            </button>
+            <button type="button" data-tab="stock" data-title="Master Stock" onclick="selectBrandNavTab('stock')"
+              class="brand-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><i data-lucide="boxes" class="w-4 h-4 text-sky-600"></i><span>Master Stock</span></span>
+              <span class="nav-active-dot hidden w-2 h-2 rounded-full bg-sky-500"></span>
+            </button>
+            <button type="button" data-tab="transactions" data-title="Daily Stock In/Out" onclick="selectBrandNavTab('transactions')"
+              class="brand-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><i data-lucide="arrow-left-right" class="w-4 h-4 text-sky-600"></i><span>Daily Stock In/Out</span></span>
+              <span class="nav-active-dot hidden w-2 h-2 rounded-full bg-sky-500"></span>
+            </button>
+            <button type="button" data-tab="errors" data-title="Error Log" onclick="selectBrandNavTab('errors')"
+              class="brand-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><i data-lucide="alert-triangle" class="w-4 h-4 text-sky-600"></i><span>Error Log</span></span>
+              <span class="nav-active-dot hidden w-2 h-2 rounded-full bg-sky-500"></span>
+            </button>
+            <button type="button" data-tab="parameters" data-title="Reagent SOP" onclick="selectBrandNavTab('parameters')"
+              class="brand-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><i data-lucide="clipboard-list" class="w-4 h-4 text-sky-600"></i><span>Reagent SOP</span></span>
+              <span class="nav-active-dot hidden w-2 h-2 rounded-full bg-sky-500"></span>
+            </button>
+            <button type="button" data-tab="manual" data-title="Reagent Manual" onclick="selectBrandNavTab('manual')"
+              class="brand-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><i data-lucide="book-open" class="w-4 h-4 text-sky-600"></i><span>Reagent Manual</span></span>
+              <span class="nav-active-dot hidden w-2 h-2 rounded-full bg-sky-500"></span>
+            </button>
+            <button type="button" data-tab="notes" data-title="Reagent Notes" onclick="selectBrandNavTab('notes')"
+              class="brand-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><i data-lucide="sticky-note" class="w-4 h-4 text-sky-600"></i><span>Notes</span></span>
+              <span class="nav-active-dot hidden w-2 h-2 rounded-full bg-sky-500"></span>
+            </button>
+          </nav>
         </div>
 
         <!-- Month Picker & Quick Drawer Menu -->
         <div class="flex items-center gap-2.5">
-          <div id="cloud-sync-badge" class="neu-card-sm px-2.5 py-1.5 text-[11px] font-bold text-slate-500 hidden md:inline-flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-            <span id="cloud-sync-text">Cloud Ready</span>
-          </div>
-
           <div class="neu-inset px-3 py-1.5 flex items-center gap-1.5">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-600"></i>
             <input type="month" id="global-month" onchange="refreshAllViews()"
               class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none" />
           </div>
-
-          <button type="button" onclick="pullFromGoogleSheet(true)" title="Sync Now" class="neu-btn px-3 py-2 text-xs font-semibold inline-flex items-center gap-1.5">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-600"></i>
-            <span class="hidden sm:inline">Sync</span>
-          </button>
 
           <button type="button" onclick="exportAllCSV()" title="Export CSV" class="neu-btn px-3 py-2 text-xs font-semibold hidden sm:inline-flex items-center gap-1.5">
             <i data-lucide="download" class="w-3.5 h-3.5 text-sky-600"></i>
@@ -311,46 +361,19 @@
       </div>
 
       <!-- Bold Active Tab Title -->
-      <div class="pt-1">
+      <div class="pt-1 flex items-center justify-between gap-2">
         <h1 id="page-main-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-800">
           Monthly Summary
         </h1>
+        <button type="button" onclick="toggleBrandNavMenu(event)" class="neu-btn px-3 py-1.5 text-[11px] font-bold text-sky-700 inline-flex items-center gap-1.5">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>Switch Tag</span>
+        </button>
       </div>
     </header>
 
-    <!-- FOLDER-TAB STYLE NAVIGATION + MAIN NEUMORPHIC SHEET -->
+    <!-- MAIN NEUMORPHIC SHEET -->
     <div class="space-y-0">
-      <!-- Folder Tabs Row (Slanted Right Edge matching the reference UI) -->
-      <nav aria-label="Folder Tabs" class="folder-tabs-bar no-scrollbar no-print">
-        <button type="button" data-tab="summary" data-title="Monthly Summary" onclick="switchTab('summary')" class="folder-tab active">
-          <span>Monthly Summary</span>
-        </button>
-        <button type="button" data-tab="production" data-title="Production & QC Log" onclick="switchTab('production')" class="folder-tab">
-          <span>Production & QC Log</span>
-        </button>
-        <button type="button" data-tab="qc-detail" data-title="Batch & Item QC" onclick="switchTab('qc-detail')" class="folder-tab">
-          <span>Batch & Item QC</span>
-        </button>
-        <button type="button" data-tab="stock" data-title="Master Stock" onclick="switchTab('stock')" class="folder-tab">
-          <span>Master Stock</span>
-        </button>
-        <button type="button" data-tab="transactions" data-title="Daily Stock In/Out" onclick="switchTab('transactions')" class="folder-tab">
-          <span>Daily Stock In/Out</span>
-        </button>
-        <button type="button" data-tab="packing" data-title="Packing Inventory" onclick="switchTab('packing')" class="folder-tab">
-          <span>Packing</span>
-        </button>
-        <button type="button" data-tab="errors" data-title="Error Log" onclick="switchTab('errors')" class="folder-tab">
-          <span>Error Log</span>
-        </button>
-        <button type="button" data-tab="parameters" data-title="Reagent SOP" onclick="switchTab('parameters')" class="folder-tab">
-          <span>Reagent SOP</span>
-        </button>
-        <button type="button" data-tab="manual" data-title="Reagent Manual" onclick="switchTab('manual')" class="folder-tab">
-          <span>Reagent Manual</span>
-        </button>
-      </nav>
-
       <!-- MAIN ELEVATED SHEET CARD -->
       <main class="neu-card p-5 sm:p-7 min-h-[480px] flex flex-col justify-between">
 
@@ -835,39 +858,7 @@
           </div>
         </section>
 
-        <!-- 6. PACKING MATERIAL INVENTORY TAB -->
-        <section id="tab-packing" class="tab-panel hidden space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-slate-800">Local Packing Inventory</h2>
-              <p class="text-xs text-slate-500">Automatically synced with Daily Stock In/Out logs.</p>
-            </div>
-            <input type="text" id="packing-search" oninput="renderPackingTable()" placeholder="Search Bottle, Sticker, Box..."
-              class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm no-print" />
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
-                  <th class="py-3 px-3">Item Name <span class="text-sky-500">▼</span></th>
-                  <th class="py-3 px-3">Unit</th>
-                  <th class="py-3 px-3">Opening</th>
-                  <th class="py-3 px-3">In</th>
-                  <th class="py-3 px-3">Out</th>
-                  <th class="py-3 px-3">Closing</th>
-                  <th class="py-3 px-3">Reorder</th>
-                  <th class="py-3 px-3">Order Qty</th>
-                  <th class="py-3 px-3">Supplier</th>
-                  <th class="py-3 px-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody id="packing-table-body"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 7. ERROR & TROUBLESHOOTING LOG TAB -->
+        <!-- 6. ERROR & TROUBLESHOOTING LOG TAB -->
         <section id="tab-errors" class="tab-panel hidden space-y-5">
           <div id="drawer-errors" class="neu-card-sm p-5 space-y-4 no-print">
             <span id="err-form-mode-badge" class="text-xs font-bold text-sky-700">Log Reagent Error & Troubleshooting</span>
@@ -1247,6 +1238,95 @@
             </div>
           </div>
         </section>
+
+        <!-- 10. REAGENT NOTES TAB -->
+        <section id="tab-notes" class="tab-panel hidden space-y-5">
+          <div id="drawer-notes" class="neu-card-sm p-5 space-y-4 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="note-form-mode-badge" class="text-xs font-bold text-sky-700">Add Reagent Note &amp; Important Details</span>
+            </div>
+
+            <form id="form-note" class="space-y-3.5">
+              <input type="hidden" id="note-edit-id" value="" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Date</label>
+                  <input type="date" id="note-date" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+                </div>
+
+                <div class="relative">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Item Name (Reagent)</label>
+                  <div class="relative flex items-center">
+                    <input type="text" id="note-reagent" autocomplete="off" placeholder="Select or type reagent name..." required
+                      onfocus="openCombo('item-name-note')" oninput="filterCombo('item-name-note')" onchange="syncItemNameInput('item-name-note')"
+                      class="neu-inset w-full pl-3.5 pr-8 py-2 text-sm" />
+                    <button type="button" onclick="toggleCombo('item-name-note')" class="absolute right-2.5 text-slate-500 hover:text-sky-600 p-1 cursor-pointer">
+                      <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <div id="combo-menu-item-name-note" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-56 overflow-y-auto py-1"></div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Note Title / Subject</label>
+                  <input type="text" id="note-title" placeholder="e.g., Stability, Handling, Precaution" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Priority</label>
+                  <select id="note-priority" class="neu-inset w-full px-3.5 py-2 text-sm font-semibold">
+                    <option value="Normal">Normal</option>
+                    <option value="Important">Important</option>
+                    <option value="Critical">Critical</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Reagent Details &amp; Important Notes</label>
+                <textarea id="note-detail" rows="3" placeholder="Enter detailed preparation tips, handling precautions, storage warnings, or batch observations..." required
+                  class="neu-inset w-full p-3.5 text-sm"></textarea>
+              </div>
+
+              <div class="flex items-center justify-end gap-2.5">
+                <button type="button" id="note-cancel-edit-btn" onclick="cancelEditNote()" class="hidden neu-btn px-4 py-2 text-xs font-bold">Cancel</button>
+                <button type="submit" id="note-submit-btn" class="neu-fab px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                  <span>Save Note</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" id="note-filter-all" onclick="setNotePriorityFilter('ALL')" class="neu-fab px-3.5 py-1.5 text-xs font-bold">All</button>
+                <button type="button" id="note-filter-important" onclick="setNotePriorityFilter('Important')" class="neu-btn px-3.5 py-1.5 text-xs font-bold">Important</button>
+                <button type="button" id="note-filter-critical" onclick="setNotePriorityFilter('Critical')" class="neu-btn px-3.5 py-1.5 text-xs font-bold">Critical</button>
+              </div>
+
+              <input type="text" id="note-search" oninput="renderNotesTable()" placeholder="Search Reagent, Title, Details..."
+                class="neu-inset px-3.5 py-1.5 text-xs sm:text-sm" />
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
+                    <th class="py-3 px-3">Date</th>
+                    <th class="py-3 px-3">Item Name (Reagent) <span class="text-sky-500">▼</span></th>
+                    <th class="py-3 px-3">Priority</th>
+                    <th class="py-3 px-3">Title / Subject</th>
+                    <th class="py-3 px-3">Reagent Details &amp; Notes</th>
+                    <th class="py-3 px-3 text-right no-print">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="notes-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -1254,38 +1334,54 @@
   <!-- Toast Notification -->
   <div id="toast-box" class="hidden fixed top-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-xl"></div>
 
-  <!-- Packing Edit Modal -->
-  <div id="packing-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="neu-card max-w-md w-full p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-800">Edit Packing Item</h3>
-        <button type="button" onclick="closePackingEditModal()" class="neu-btn w-8 h-8 flex items-center justify-center font-bold">&times;</button>
+  <!-- Reagent Note A4 Page Viewer Modal -->
+  <div id="note-a4-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs overflow-y-auto p-3 sm:p-6 flex justify-center items-start">
+    <div class="w-full max-w-[210mm] my-auto space-y-3">
+      <!-- Top Action Bar -->
+      <div class="neu-card px-4 py-3 flex flex-wrap items-center justify-between gap-2 no-print">
+        <div class="flex items-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4 text-sky-600"></i>
+          <span class="text-xs font-bold text-slate-700">Reagent Note — A4 Sheet Preview</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="printNoteA4Sheet()" class="neu-fab px-4 py-1.5 text-xs font-bold inline-flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Print A4</span>
+          </button>
+          <button type="button" id="note-a4-edit-btn" class="neu-btn px-3.5 py-1.5 text-xs font-bold text-sky-700">Edit Note</button>
+          <button type="button" onclick="closeNoteA4Modal()" class="neu-btn w-8 h-8 flex items-center justify-center font-bold">&times;</button>
+        </div>
       </div>
-      <form id="form-edit-packing-modal" class="space-y-3">
-        <input type="hidden" id="pack-edit-id" />
-        <div>
-          <label class="block text-xs font-bold text-slate-500 mb-1">Item Name</label>
-          <input type="text" id="pack-edit-name" required class="neu-inset w-full px-3.5 py-2 text-sm" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-500 mb-1">Unit</label>
-            <input type="text" id="pack-edit-unit" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+
+      <!-- A4 Paper Sheet -->
+      <div id="note-a4-paper" class="bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-200 p-8 sm:p-12 min-h-[260mm] flex flex-col justify-between">
+        <div class="space-y-6">
+          <!-- Document Header -->
+          <div class="border-b-2 border-slate-800 pb-4 flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-widest text-sky-700">ReagentLab Pro — Technical Documentation</div>
+              <h2 id="note-a4-reagent" class="text-2xl font-extrabold text-slate-900 mt-1">Reagent Name</h2>
+              <div id="note-a4-title" class="text-base font-bold text-slate-700 mt-1">Subject / Title</div>
+            </div>
+            <div class="text-right space-y-1.5">
+              <div id="note-a4-priority-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800">Normal</div>
+              <div class="text-xs text-slate-500 font-semibold">Date: <span id="note-a4-date" class="text-slate-800">-</span></div>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-500 mb-1">Reorder Level</label>
-            <input type="number" step="any" id="pack-edit-reorder" required class="neu-inset w-full px-3.5 py-2 text-sm" />
+
+          <!-- Full Note Body -->
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Detailed Notes &amp; Handling Instructions</div>
+            <div id="note-a4-body" class="text-sm sm:text-[15px] leading-7 text-slate-800 whitespace-pre-line font-normal"></div>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-500 mb-1">Supplier / Notes</label>
-          <input type="text" id="pack-edit-supplier" class="neu-inset w-full px-3.5 py-2 text-sm" />
+
+        <!-- Document Footer -->
+        <div class="border-t border-slate-200 pt-4 mt-10 flex items-center justify-between text-[11px] text-slate-400">
+          <span>ReagentLab Pro — Clinical Reagent QC &amp; Inventory</span>
+          <span>A4 Technical Note Sheet</span>
         </div>
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closePackingEditModal()" class="neu-btn px-4 py-2 text-xs font-bold">Close</button>
-          <button type="submit" class="neu-fab px-5 py-2 text-xs font-bold">Save</button>
-        </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -1316,24 +1412,14 @@
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="neu-card max-w-lg w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-800">Settings — Cloud Sync, Backup & Clear</h3>
+        <h3 class="text-base font-bold text-slate-800">Settings — Data Backup, Import & Clear</h3>
         <button type="button" onclick="closeSettingsModal()" class="neu-btn w-8 h-8 flex items-center justify-center font-bold">&times;</button>
       </div>
-      <p class="text-xs text-slate-500">Data auto-syncs with Google Sheets whenever you save or edit records. You can also manually sync or export/import a local backup file (.json).</p>
+      <p class="text-xs text-slate-500">Export a monthly backup file (.json) to keep your data safe. You can restore it anytime via Import or reset all records with All Clear.</p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button type="button" onclick="pullFromGoogleSheet(true)" class="neu-fab flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold">
-          <i data-lucide="cloud-download" class="w-4 h-4"></i>
-          <span>Sync From Google Sheet</span>
-        </button>
-
-        <button type="button" onclick="pushNowToGoogleSheet()" class="neu-btn flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-sky-700">
-          <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-          <span>Upload To Google Sheet</span>
-        </button>
-
-        <button type="button" onclick="exportJsonBackup()" class="neu-btn flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold">
-          <i data-lucide="save" class="w-4 h-4 text-sky-600"></i>
+        <button type="button" onclick="exportJsonBackup()" class="neu-fab flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold">
+          <i data-lucide="save" class="w-4 h-4"></i>
           <span>Backup Export (.json)</span>
         </button>
 
@@ -1369,10 +1455,6 @@
 
   <script>
     const STORAGE_KEY = 'reagentlab_pro_v1';
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzcWZSIWSyd_AhiAdfHW-rtEOJPwcKRIisdSE5ptc_gXh2s1zHs4yDlIzHZMVtGjmY-/exec';
-    const CLOUD_SYNC_KEY = 'reagentlab_pro_main';
-    let cloudPushTimer = null;
-    let isApplyingCloudData = false;
 
     const DEFAULT_PRODUCTION_CATEGORIES = ['Clinical Chemistry', 'Haematology', 'ISE / Electrolyte', 'Buffer / Diluent'];
     const DEFAULT_PRODUCTION_UNITS = ['Bottles', 'Sets', 'L', 'mL'];
@@ -1507,102 +1589,25 @@
             factor: '1.00',
             calType: 'Multi-Point'
           }
+        ],
+        reagentNotes: [
+          {
+            id: 'nt-1',
+            date: d1,
+            reagent: 'Creatinine Enzymatic R1 Concentrate',
+            priority: 'Important',
+            title: 'Light Sensitivity & Filtration Warning',
+            detail: 'Store strictly in amber dark bottles at 2°C - 8°C. Always filter through a 0.22 µm membrane before filling to prevent micro-bubble blank drift.'
+          }
         ]
       };
     }
 
     let appData = loadData();
     let txTypeFilter = 'ALL';
+    let notePriorityFilter = 'ALL';
     let sopSortAsc = true;
     let currentTab = 'summary';
-
-    function setCloudSyncStatus(text) {
-      const el = document.getElementById('cloud-sync-text');
-      if (el) el.textContent = text;
-    }
-
-    async function pushNowToGoogleSheet(showNotice = true) {
-      if (!APPS_SCRIPT_URL) return;
-      try {
-        setCloudSyncStatus('Uploading...');
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            key: CLOUD_SYNC_KEY,
-            updatedAt: new Date().toISOString(),
-            payload: appData
-          })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setCloudSyncStatus(`Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
-        if (showNotice) showToast('Uploaded to Google Sheet');
-      } catch (err) {
-        console.warn('Cloud sync upload warning:', err);
-        setCloudSyncStatus('Offline (Local Saved)');
-        if (showNotice) showToast('Upload failed (saved locally)');
-      }
-    }
-
-    function scheduleCloudUpload() {
-      if (!APPS_SCRIPT_URL || isApplyingCloudData) return;
-      clearTimeout(cloudPushTimer);
-      setCloudSyncStatus('Saving...');
-      cloudPushTimer = setTimeout(() => {
-        pushNowToGoogleSheet(false);
-      }, 800);
-    }
-
-    async function pullFromGoogleSheet(showNotice = false) {
-      if (!APPS_SCRIPT_URL) return;
-      try {
-        setCloudSyncStatus('Syncing...');
-        const url = `${APPS_SCRIPT_URL}?key=${encodeURIComponent(CLOUD_SYNC_KEY)}&_t=${Date.now()}`;
-        const res = await fetch(url, { method: 'GET' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const result = await res.json();
-
-        const remotePayload = result && result.payload ? result.payload : result;
-        if (!remotePayload || typeof remotePayload !== 'object' || (!Array.isArray(remotePayload.productionLogs) && !Array.isArray(remotePayload.masterItems))) {
-          setCloudSyncStatus('Cloud Ready');
-          if (showNotice) showToast('No cloud records yet (local data kept)');
-          return;
-        }
-
-        const base = createInitialData();
-        isApplyingCloudData = true;
-        appData = {
-          ...base,
-          ...remotePayload,
-          productionCategories: Array.isArray(remotePayload.productionCategories) ? remotePayload.productionCategories : base.productionCategories,
-          productionUnits: Array.isArray(remotePayload.productionUnits) ? remotePayload.productionUnits : base.productionUnits,
-          txUnits: Array.isArray(remotePayload.txUnits) ? remotePayload.txUnits : base.txUnits,
-          stockCategories: Array.isArray(remotePayload.stockCategories) ? remotePayload.stockCategories : base.stockCategories,
-          itemNames: Array.isArray(remotePayload.itemNames) ? remotePayload.itemNames : base.itemNames,
-          wavelengthOptions: Array.isArray(remotePayload.wavelengthOptions) ? remotePayload.wavelengthOptions : base.wavelengthOptions,
-          assayTypes: Array.isArray(remotePayload.assayTypes) ? remotePayload.assayTypes : base.assayTypes,
-          blankTypes: Array.isArray(remotePayload.blankTypes) ? remotePayload.blankTypes : base.blankTypes,
-          calTypes: Array.isArray(remotePayload.calTypes) ? remotePayload.calTypes : base.calTypes,
-          productionLogs: Array.isArray(remotePayload.productionLogs) ? remotePayload.productionLogs : [],
-          qcDetails: Array.isArray(remotePayload.qcDetails) ? remotePayload.qcDetails : [],
-          masterItems: Array.isArray(remotePayload.masterItems) ? remotePayload.masterItems : [],
-          transactions: Array.isArray(remotePayload.transactions) ? remotePayload.transactions : [],
-          errorLogs: Array.isArray(remotePayload.errorLogs) ? remotePayload.errorLogs : [],
-          parameters: Array.isArray(remotePayload.parameters) ? remotePayload.parameters : [],
-          manuals: Array.isArray(remotePayload.manuals) ? remotePayload.manuals : []
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-        refreshAllViews();
-        setCloudSyncStatus(`Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
-        if (showNotice) showToast('Synced from Google Sheet');
-      } catch (err) {
-        console.warn('Cloud sync pull warning:', err);
-        setCloudSyncStatus('Offline (Local Mode)');
-        if (showNotice) showToast('Could not pull from Google Sheet');
-      } finally {
-        isApplyingCloudData = false;
-      }
-    }
 
     function loadData() {
       try {
@@ -1628,7 +1633,8 @@
           transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
           errorLogs: Array.isArray(parsed.errorLogs) ? parsed.errorLogs : [],
           parameters: Array.isArray(parsed.parameters) ? parsed.parameters : [],
-          manuals: Array.isArray(parsed.manuals) ? parsed.manuals : []
+          manuals: Array.isArray(parsed.manuals) ? parsed.manuals : [],
+          reagentNotes: Array.isArray(parsed.reagentNotes) ? parsed.reagentNotes : []
         };
       } catch (err) {
         return createInitialData();
@@ -1638,7 +1644,6 @@
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-        scheduleCloudUpload();
       } catch (err) {
         console.error(err);
       }
@@ -1704,36 +1709,55 @@
         if (unitEl && master && master.unit) unitEl.value = master.unit;
       } else if (sourceType === 'item-name') {
         const catEl = document.getElementById('prod-category');
-        if (catEl && !catEl.value.trim()) {
-          if (master && master.category) {
-            const mappedCat = appData.productionCategories.find(c => c.toLowerCase().includes(master.category.toLowerCase().split('/')[0].trim()));
-            if (mappedCat) catEl.value = mappedCat;
-          } else if (sop && sop.category && appData.productionCategories.includes(sop.category)) {
-            catEl.value = sop.category;
-          }
-        }
+        if (catEl && !catEl.value.trim() && sop && sop.category) catEl.value = sop.category;
+      } else if (sourceType === 'item-name-sop') {
+        const catEl = document.getElementById('param-category');
+        if (catEl && !catEl.value.trim() && sop && sop.category) catEl.value = sop.category;
       } else if (sourceType === 'item-name-stock') {
         const catEl = document.getElementById('item-cat');
         const unitEl = document.getElementById('item-unit');
-        if (master) {
-          if (catEl && master.category) catEl.value = master.category;
-          if (unitEl && master.unit) unitEl.value = master.unit;
-        }
-      } else if (sourceType === 'item-name-sop') {
-        const catEl = document.getElementById('param-category');
-        if (catEl && sop && sop.category) catEl.value = sop.category;
+        if (catEl && !catEl.value.trim() && master && master.category) catEl.value = master.category;
+        if (unitEl && !unitEl.value.trim() && master && master.unit) unitEl.value = master.unit;
       }
     }
 
     function syncItemNameInput(type) {
       const input = getComboInputEl(type);
       if (!input) return;
-      const trimmed = input.value.trim();
-      if (!trimmed) return;
-      const canonical = registerItemName(trimmed);
+      const val = input.value.trim();
+      if (!val) return;
+      const canonical = registerItemName(val);
       input.value = canonical;
       applyLinkedItemMetadata(canonical, type);
       saveData();
+    }
+
+    function toggleBrandNavMenu(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('brand-dropdown-menu');
+      const chevron = document.getElementById('brand-menu-chevron');
+      if (!menu) return;
+      const isHidden = menu.classList.contains('hidden');
+      closeAllCombos();
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        if (chevron) chevron.classList.add('rotate-180');
+        lucide.createIcons();
+      } else {
+        closeBrandNavMenu();
+      }
+    }
+
+    function closeBrandNavMenu() {
+      const menu = document.getElementById('brand-dropdown-menu');
+      const chevron = document.getElementById('brand-menu-chevron');
+      if (menu) menu.classList.add('hidden');
+      if (chevron) chevron.classList.remove('rotate-180');
+    }
+
+    function selectBrandNavTab(tabId) {
+      closeBrandNavMenu();
+      switchTab(tabId);
     }
 
     function switchTab(tabId) {
@@ -1743,10 +1767,17 @@
       if (target) target.classList.remove('hidden');
 
       let activeTitle = 'Monthly Summary';
-      document.querySelectorAll('.folder-tab').forEach(btn => {
+      document.querySelectorAll('.brand-nav-item').forEach(btn => {
         const isMatch = btn.dataset.tab === tabId;
-        btn.classList.toggle('active', isMatch);
-        if (isMatch && btn.dataset.title) activeTitle = btn.dataset.title;
+        const dot = btn.querySelector('.nav-active-dot');
+        if (isMatch) {
+          btn.classList.add('neu-inset', 'text-sky-700');
+          if (dot) dot.classList.remove('hidden');
+          if (btn.dataset.title) activeTitle = btn.dataset.title;
+        } else {
+          btn.classList.remove('neu-inset', 'text-sky-700');
+          if (dot) dot.classList.add('hidden');
+        }
       });
 
       const titleEl = document.getElementById('page-main-title');
@@ -1756,7 +1787,7 @@
     }
 
     function toggleActiveFormDrawer() {
-      if (currentTab === 'summary' || currentTab === 'packing') {
+      if (currentTab === 'summary') {
         switchTab('transactions');
         return;
       }
@@ -1775,10 +1806,10 @@
         'qc-detail': 'qc-search',
         'stock': 'stock-search',
         'transactions': 'tx-search',
-        'packing': 'packing-search',
         'errors': 'err-search',
         'parameters': 'param-search',
-        'manual': 'manual-search'
+        'manual': 'manual-search',
+        'notes': 'note-search'
       };
       const targetId = map[currentTab];
       if (!targetId) {
@@ -1842,6 +1873,9 @@
 
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.relative')) closeAllCombos();
+      if (!e.target.closest('#brand-nav-wrapper') && !e.target.closest('[onclick*="toggleBrandNavMenu"]')) {
+        closeBrandNavMenu();
+      }
     });
 
     function getComboInputEl(type) {
@@ -1857,6 +1891,7 @@
         'item-name-qc': 'qc-item',
         'item-name-stock': 'item-name',
         'item-name-sop': 'param-name',
+        'item-name-note': 'note-reagent',
         'manual-batch': 'manual-batch',
         'manual-reagent': 'manual-reagent',
         'manual-assay': 'manual-assay-type',
@@ -1911,7 +1946,7 @@
       if (type === 'prod-unit') return renderOptionListCombo(menu, type, appData.productionUnits, q, 'Unit');
       if (type === 'tx-unit') return renderOptionListCombo(menu, type, appData.txUnits, q, 'Unit');
       if (type === 'stock-cat' || type === 'tx-cat') return renderOptionListCombo(menu, type, appData.stockCategories, q, 'Category');
-      if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'tx-item'].includes(type)) {
+      if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'item-name-note', 'tx-item'].includes(type)) {
         return renderOptionListCombo(menu, type, appData.itemNames, q, 'Item Name');
       }
       if (type === 'manual-batch') {
@@ -1975,7 +2010,7 @@
       const input = getComboInputEl(type);
       let finalVal = val;
 
-      if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'tx-item'].includes(type)) {
+      if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'item-name-note', 'tx-item'].includes(type)) {
         finalVal = registerItemName(val);
       }
       if (input) input.value = finalVal;
@@ -1984,7 +2019,7 @@
       if (type === 'prod-unit' && !appData.productionUnits.includes(finalVal)) appData.productionUnits.push(finalVal);
       if (type === 'tx-unit' && !appData.txUnits.includes(finalVal)) appData.txUnits.push(finalVal);
       if ((type === 'stock-cat' || type === 'tx-cat') && !appData.stockCategories.includes(finalVal)) appData.stockCategories.push(finalVal);
-      if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'tx-item'].includes(type)) {
+      if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'item-name-note', 'tx-item'].includes(type)) {
         applyLinkedItemMetadata(finalVal, type);
       }
       if (type === 'manual-batch') {
@@ -2014,8 +2049,8 @@
       if (type === 'prod-cat' || type === 'sop-cat') appData.productionCategories = appData.productionCategories.filter(x => x !== val);
       else if (type === 'prod-unit') appData.productionUnits = appData.productionUnits.filter(x => x !== val);
       else if (type === 'tx-unit') appData.txUnits = appData.txUnits.filter(x => x !== val);
-      else if (type === 'stock-cat' || type === 'tx-cat') appData.stockCategories = appData.stockCategories.filter(x => x !== val);
-      else if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'tx-item'].includes(type)) {
+      if (type === 'stock-cat' || type === 'tx-cat') appData.stockCategories = appData.stockCategories.filter(x => x !== val);
+      else if (['item-name', 'item-name-qc', 'item-name-stock', 'item-name-sop', 'item-name-note', 'tx-item'].includes(type)) {
         appData.itemNames = appData.itemNames.filter(x => x !== val);
       } else if (type === 'manual-assay') appData.assayTypes = appData.assayTypes.filter(x => x !== val);
       else if (type === 'wl-primary' || type === 'wl-sec') appData.wavelengthOptions = appData.wavelengthOptions.filter(x => x !== val);
@@ -2027,6 +2062,29 @@
     }
 
     // Production QC Repeater
+    function handleProdQcTargetInput(inputEl) {
+      const row = inputEl.closest('.prod-qc-row');
+      if (!row) return;
+      const rangeInput = row.querySelector('.qc-row-range');
+      if (!rangeInput) return;
+
+      const raw = (inputEl.value || '').trim();
+      if (!raw) {
+        rangeInput.value = '';
+        return;
+      }
+
+      // Parse pure number or leading numeric value (e.g. "100" -> 90 - 110)
+      const numMatch = raw.match(/^-?\d+(\.\d+)?$/);
+      if (numMatch) {
+        const val = parseFloat(numMatch[0]);
+        const delta = Math.abs(val) * 0.10;
+        const minVal = parseFloat((val - delta).toFixed(4));
+        const maxVal = parseFloat((val + delta).toFixed(4));
+        rangeInput.value = `${minVal} - ${maxVal}`;
+      }
+    }
+
     function addProdQcRow(data = { target: '', range: '', result: '' }) {
       const container = document.getElementById('prod-qc-rows');
       if (!container) return;
@@ -2035,7 +2093,7 @@
       div.className = 'prod-qc-row grid grid-cols-1 sm:grid-cols-11 gap-2 items-center';
       div.innerHTML = `
         <div class="sm:col-span-3">
-          <input type="text" placeholder="QC Target #${idx}" value="${escapeHtml(data.target || '')}" class="qc-row-target neu-inset w-full px-3 py-1.5 text-xs sm:text-sm" />
+          <input type="text" placeholder="QC Target #${idx}" value="${escapeHtml(data.target || '')}" oninput="handleProdQcTargetInput(this)" class="qc-row-target neu-inset w-full px-3 py-1.5 text-xs sm:text-sm" />
         </div>
         <div class="sm:col-span-4">
           <input type="text" placeholder="QC Range #${idx}" value="${escapeHtml(data.range || '')}" class="qc-row-range neu-inset w-full px-3 py-1.5 text-xs sm:text-sm" />
@@ -2373,39 +2431,6 @@
       renderTransactionsTable();
     }
 
-    function openPackingEditModal(id) {
-      const item = appData.masterItems.find(m => m.id === id);
-      if (!item) return;
-      document.getElementById('pack-edit-id').value = item.id;
-      document.getElementById('pack-edit-name').value = item.name;
-      document.getElementById('pack-edit-unit').value = item.unit;
-      document.getElementById('pack-edit-reorder').value = item.reorder;
-      document.getElementById('pack-edit-supplier').value = item.supplier || '';
-      document.getElementById('packing-edit-modal').classList.remove('hidden');
-    }
-
-    function closePackingEditModal() {
-      document.getElementById('packing-edit-modal').classList.add('hidden');
-    }
-
-    document.getElementById('form-edit-packing-modal').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const id = document.getElementById('pack-edit-id').value;
-      const idx = appData.masterItems.findIndex(m => m.id === id);
-      if (idx !== -1) {
-        const newName = document.getElementById('pack-edit-name').value.trim();
-        appData.masterItems[idx].name = newName;
-        appData.masterItems[idx].unit = document.getElementById('pack-edit-unit').value.trim();
-        appData.masterItems[idx].reorder = parseFloat(document.getElementById('pack-edit-reorder').value) || 0;
-        appData.masterItems[idx].supplier = document.getElementById('pack-edit-supplier').value.trim();
-        registerItemName(newName);
-        saveData();
-        refreshAllViews();
-        showToast('Packing item updated');
-      }
-      closePackingEditModal();
-    });
-
     document.getElementById('form-error').addEventListener('submit', (e) => {
       e.preventDefault();
       const editId = document.getElementById('err-edit-id').value;
@@ -2705,82 +2730,171 @@
       showToast('Record deleted');
     }
 
-    // Render Functions
+    // Reagent Notes Handlers
+    document.getElementById('form-note').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('note-edit-id').value;
+      const date = document.getElementById('note-date').value;
+      const reagent = document.getElementById('note-reagent').value.trim();
+      const title = document.getElementById('note-title').value.trim();
+      const priority = document.getElementById('note-priority').value;
+      const detail = document.getElementById('note-detail').value.trim();
+
+      const canonicalReagent = registerItemName(reagent);
+      if (!Array.isArray(appData.reagentNotes)) appData.reagentNotes = [];
+
+      if (editId) {
+        const idx = appData.reagentNotes.findIndex(n => n.id === editId);
+        if (idx !== -1) {
+          appData.reagentNotes[idx] = { ...appData.reagentNotes[idx], date, reagent: canonicalReagent, title, priority, detail };
+        }
+        showToast('Reagent note updated');
+      } else {
+        appData.reagentNotes.unshift({
+          id: 'nt-' + Date.now(),
+          date,
+          reagent: canonicalReagent,
+          title,
+          priority,
+          detail
+        });
+        showToast('Reagent note saved');
+      }
+
+      saveData();
+      cancelEditNote();
+      refreshAllViews();
+    });
+
+    function editNote(id) {
+      const n = (appData.reagentNotes || []).find(x => x.id === id);
+      if (!n) return;
+      document.getElementById('drawer-notes')?.classList.remove('hidden');
+      document.getElementById('note-edit-id').value = n.id;
+      document.getElementById('note-date').value = n.date || '';
+      document.getElementById('note-reagent').value = n.reagent || '';
+      document.getElementById('note-title').value = n.title || '';
+      document.getElementById('note-priority').value = n.priority || 'Normal';
+      document.getElementById('note-detail').value = n.detail || '';
+      document.getElementById('note-form-mode-badge').textContent = 'Editing Reagent Note';
+      document.getElementById('note-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('form-note').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditNote() {
+      document.getElementById('note-edit-id').value = '';
+      document.getElementById('note-reagent').value = '';
+      document.getElementById('note-title').value = '';
+      document.getElementById('note-priority').value = 'Normal';
+      document.getElementById('note-detail').value = '';
+      document.getElementById('note-form-mode-badge').textContent = 'Add Reagent Note & Important Details';
+      document.getElementById('note-cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteNote(id) {
+      appData.reagentNotes = (appData.reagentNotes || []).filter(n => n.id !== id);
+      saveData();
+      refreshAllViews();
+      showToast('Note deleted');
+    }
+
+    function setNotePriorityFilter(priority) {
+      notePriorityFilter = priority;
+      const allBtn = document.getElementById('note-filter-all');
+      const impBtn = document.getElementById('note-filter-important');
+      const critBtn = document.getElementById('note-filter-critical');
+      [allBtn, impBtn, critBtn].forEach(b => {
+        if (b) b.className = 'neu-btn px-3.5 py-1.5 text-xs font-bold';
+      });
+      const activeBtn = priority === 'ALL' ? allBtn : priority === 'Important' ? impBtn : critBtn;
+      if (activeBtn) activeBtn.className = 'neu-fab px-3.5 py-1.5 text-xs font-bold';
+      renderNotesTable();
+    }
+
     function renderSummary() {
       const month = getSelectedMonth();
-      const label = document.getElementById('summary-month-label');
-      if (label) label.textContent = `Month: ${month}`;
+      const monthLabel = document.getElementById('summary-month-label');
+      if (monthLabel) monthLabel.textContent = `Month: ${month}`;
 
-      const monthProds = appData.productionLogs.filter(p => matchesMonth(p.date, month));
-      const totalProdQty = monthProds.reduce((sum, p) => sum + (parseFloat(p.qty) || 0), 0);
+      const prods = (appData.productionLogs || []).filter(p => matchesMonth(p.date, month));
+      const totalProduced = prods.reduce((sum, p) => sum + (parseFloat(p.qty) || 0), 0);
+      const passedBatches = prods.filter(p => p.qcStatus === 'Pass').length;
+      const passRate = prods.length ? Math.round((passedBatches / prods.length) * 100) : 100;
 
-      const monthQcs = appData.qcDetails.filter(q => matchesMonth(q.date, month));
-      const passQcs = monthQcs.filter(q => q.status === 'Pass').length;
-      const qcRate = monthQcs.length ? Math.round((passQcs / monthQcs.length) * 100) : 100;
-
-      const stockStats = appData.masterItems.map(m => ({ item: m, ...computeItemStock(m) }));
-      const lowStockItems = stockStats.filter(s => s.isLow);
-
-      const monthErrors = appData.errorLogs.filter(e => matchesMonth(e.date, month));
-      const resolvedErrors = monthErrors.filter(e => e.status === 'Resolved').length;
+      const lowStockItems = (appData.masterItems || []).filter(m => computeItemStock(m).isLow);
+      const errs = (appData.errorLogs || []).filter(e => matchesMonth(e.date, month));
+      const unresolvedErrs = errs.filter(e => e.status !== 'Resolved').length;
 
       const kpiGrid = document.getElementById('kpi-grid');
       if (kpiGrid) {
         kpiGrid.innerHTML = `
-          <div class="neu-card-sm p-4">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Production Output</div>
-            <div class="mt-1.5 text-2xl font-extrabold text-slate-800">${totalProdQty.toLocaleString()}</div>
-            <div class="mt-1 text-xs font-semibold text-sky-600">${monthProds.length} Batch(es)</div>
+          <div class="neu-card-sm p-4 space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Monthly Batches</div>
+            <div class="text-2xl font-extrabold text-slate-800">${prods.length}</div>
+            <div class="text-xs text-sky-600 font-semibold">${totalProduced} Total Units Produced</div>
           </div>
-          <div class="neu-card-sm p-4">
+          <div class="neu-card-sm p-4 space-y-1">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">QC Pass Rate</div>
-            <div class="mt-1.5 text-2xl font-extrabold text-emerald-600">${qcRate}%</div>
-            <div class="mt-1 text-xs font-semibold text-slate-500">${passQcs} / ${monthQcs.length} Passed</div>
+            <div class="text-2xl font-extrabold text-emerald-600">${passRate}%</div>
+            <div class="text-xs text-slate-500">${passedBatches} / ${prods.length} Batches Passed</div>
           </div>
-          <div class="neu-card-sm p-4">
+          <div class="neu-card-sm p-4 space-y-1">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Reorder Alerts</div>
-            <div class="mt-1.5 text-2xl font-extrabold ${lowStockItems.length ? 'text-rose-500' : 'text-emerald-600'}">${lowStockItems.length} Items</div>
-            <div class="mt-1 text-xs font-semibold text-slate-500">Total Stock: ${appData.masterItems.length}</div>
+            <div class="text-2xl font-extrabold ${lowStockItems.length ? 'text-amber-600' : 'text-slate-800'}">${lowStockItems.length}</div>
+            <div class="text-xs text-slate-500">Items at or below reorder level</div>
           </div>
-          <div class="neu-card-sm p-4">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Errors Resolved</div>
-            <div class="mt-1.5 text-2xl font-extrabold text-slate-800">${resolvedErrors} / ${monthErrors.length}</div>
-            <div class="mt-1 text-xs font-semibold text-slate-500">${escapeHtml(month)}</div>
+          <div class="neu-card-sm p-4 space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Error Logs</div>
+            <div class="text-2xl font-extrabold ${unresolvedErrs ? 'text-rose-600' : 'text-slate-800'}">${errs.length}</div>
+            <div class="text-xs text-slate-500">${unresolvedErrs} Monitoring / Active</div>
           </div>
         `;
       }
 
-      const lowBadge = document.getElementById('low-stock-count-badge');
-      if (lowBadge) lowBadge.textContent = `${lowStockItems.length} Items`;
+      const lowStockBadge = document.getElementById('low-stock-count-badge');
+      if (lowStockBadge) lowStockBadge.textContent = `${lowStockItems.length} Items`;
 
-      const lowList = document.getElementById('summary-low-stock-list');
-      if (lowList) {
-        lowList.innerHTML = !lowStockItems.length
-          ? `<div class="py-6 text-center text-xs text-slate-400">No items below reorder level</div>`
-          : lowStockItems.map(s => `
-              <div class="py-2.5 neu-row flex items-center justify-between gap-2">
+      const lowStockList = document.getElementById('summary-low-stock-list');
+      if (lowStockList) {
+        if (!lowStockItems.length) {
+          lowStockList.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">All stock levels are healthy</div>`;
+        } else {
+          lowStockList.innerHTML = lowStockItems.map(m => {
+            const s = computeItemStock(m);
+            return `
+              <div class="flex items-center justify-between py-2 neu-row text-xs">
                 <div>
-                  <div class="font-bold text-slate-800 text-xs sm:text-sm">${escapeHtml(s.item.name)}</div>
-                  <div class="text-[11px] text-slate-500">Closing: ${s.closing} ${escapeHtml(s.item.unit)}</div>
+                  <div class="font-bold text-slate-800">${escapeHtml(m.name)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(m.category)}</div>
                 </div>
-                <span class="text-xs font-bold text-rose-500">Order ${s.orderQty} ${escapeHtml(s.item.unit)}</span>
+                <div class="text-right">
+                  <div class="font-extrabold text-rose-600">${s.closing} ${escapeHtml(m.unit)}</div>
+                  <div class="text-[11px] text-slate-400">Reorder: ${s.reorder}</div>
+                </div>
               </div>
-            `).join('');
+            `;
+          }).join('');
+        }
       }
 
-      const recentBox = document.getElementById('summary-recent-batches');
-      if (recentBox) {
-        recentBox.innerHTML = !monthProds.length
-          ? `<div class="py-6 text-center text-xs text-slate-400">No production records found for this month</div>`
-          : monthProds.slice(0, 5).map(p => `
-              <div class="py-2.5 neu-row flex items-center justify-between gap-2">
+      const recentBatches = document.getElementById('summary-recent-batches');
+      if (recentBatches) {
+        if (!prods.length) {
+          recentBatches.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">No production records for ${escapeHtml(month)}</div>`;
+        } else {
+          recentBatches.innerHTML = prods.slice(0, 5).map(p => {
+            const statusColor = p.qcStatus === 'Pass' ? 'text-emerald-600' : p.qcStatus === 'Fail' ? 'text-rose-500' : 'text-amber-600';
+            return `
+              <div class="flex items-center justify-between py-2 neu-row text-xs">
                 <div>
-                  <div class="font-bold text-slate-800 text-xs sm:text-sm">${escapeHtml(p.batch)} — ${escapeHtml(p.reagent)}</div>
+                  <div class="font-bold text-slate-800">${escapeHtml(p.batch)} — ${escapeHtml(p.reagent)}</div>
                   <div class="text-[11px] text-slate-500">${escapeHtml(p.date)} • ${p.qty} ${escapeHtml(p.unit)}</div>
                 </div>
-                <span class="text-xs font-bold ${p.qcStatus === 'Pass' ? 'text-emerald-600' : 'text-amber-600'}">${escapeHtml(p.qcStatus)}</span>
+                <span class="font-bold ${statusColor}">${escapeHtml(p.qcStatus)}</span>
               </div>
-            `).join('');
+            `;
+          }).join('');
+        }
       }
     }
 
@@ -2792,10 +2906,10 @@
       const end = document.getElementById('prod-filter-end')?.value || '';
       const q = (document.getElementById('prod-search')?.value || '').trim().toLowerCase();
 
-      const rows = appData.productionLogs.filter(p => {
+      const rows = (appData.productionLogs || []).filter(p => {
         if (!start && !end && !matchesMonth(p.date, month)) return false;
         if (!matchesDateRange(p.date, start, end)) return false;
-        if (q && !`${p.batch} ${p.reagent} ${p.category} ${p.notes}`.toLowerCase().includes(q)) return false;
+        if (q && !`${p.batch} ${p.category} ${p.reagent} ${p.notes || ''}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -2805,10 +2919,10 @@
       }
 
       tbody.innerHTML = rows.map(p => {
+        const statusColor = p.qcStatus === 'Pass' ? 'text-emerald-600' : p.qcStatus === 'Fail' ? 'text-rose-500' : 'text-amber-600';
         const qcHtml = (p.qcChecks || []).length
-          ? (p.qcChecks || []).map(c => `<div class="text-xs"><span class="font-bold">T:</span> ${escapeHtml(c.target || '-')} | <span class="font-bold">R:</span> ${escapeHtml(c.range || '-')} | <span class="font-bold">Res:</span> ${escapeHtml(c.result || '-')}</div>`).join('')
-          : `<span class="text-xs text-slate-400">-</span>`;
-        const statusColor = p.qcStatus === 'Pass' ? 'text-emerald-600' : p.qcStatus === 'Fail' ? 'text-rose-500' : 'text-slate-500';
+          ? p.qcChecks.map(c => `<div class="text-[11px]"><span class="text-slate-500">T:</span> ${escapeHtml(c.target || '-')} | <span class="text-slate-500">R:</span> ${escapeHtml(c.range || '-')} | <span class="font-bold text-slate-800">${escapeHtml(c.result || '-')}</span></div>`).join('')
+          : '<span class="text-xs text-slate-400">-</span>';
 
         return `
           <tr class="neu-row">
@@ -2816,7 +2930,7 @@
             <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(p.batch)}</td>
             <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(p.category)}</td>
             <td class="py-3 px-3 font-semibold text-slate-800">${escapeHtml(p.reagent)}</td>
-            <td class="py-3 px-3 whitespace-nowrap font-bold text-slate-800">${p.qty} ${escapeHtml(p.unit)}</td>
+            <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">${p.qty} ${escapeHtml(p.unit)}</td>
             <td class="py-3 px-3">${qcHtml}</td>
             <td class="py-3 px-3 whitespace-nowrap text-xs font-bold ${statusColor}">${escapeHtml(p.qcStatus)}</td>
             <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(p.notes || '-')}</td>
@@ -2958,45 +3072,6 @@
       }).join('');
     }
 
-    function renderPackingTable() {
-      const tbody = document.getElementById('packing-table-body');
-      if (!tbody) return;
-      const q = (document.getElementById('packing-search')?.value || '').trim().toLowerCase();
-
-      const packingItems = appData.masterItems.filter(m => {
-        const isPacking = (m.category || '').toLowerCase().includes('packing') ||
-          /bottle|sticker|label|box|container|pack/i.test(m.name || '');
-        if (!isPacking) return false;
-        if (q && !`${m.name} ${m.supplier || ''}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      if (!packingItems.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-400">No packing items found</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = packingItems.map(m => {
-        const s = computeItemStock(m);
-        return `
-          <tr class="neu-row">
-            <td class="py-3 px-3 font-bold text-slate-800">${escapeHtml(m.name)}</td>
-            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(m.unit)}</td>
-            <td class="py-3 px-3 text-slate-700">${s.opening}</td>
-            <td class="py-3 px-3 text-emerald-600 font-bold">+${s.stockIn}</td>
-            <td class="py-3 px-3 text-rose-500 font-bold">-${s.stockOut}</td>
-            <td class="py-3 px-3 font-extrabold text-slate-800">${s.closing}</td>
-            <td class="py-3 px-3 text-xs text-slate-600">${s.reorder}</td>
-            <td class="py-3 px-3 font-bold ${s.orderQty > 0 ? 'text-rose-500' : 'text-slate-400'}">${s.orderQty > 0 ? s.orderQty + ' ' + escapeHtml(m.unit) : '-'}</td>
-            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(m.supplier || '-')}</td>
-            <td class="py-3 px-3 text-right whitespace-nowrap">
-              <button type="button" onclick="openPackingEditModal('${m.id}')" class="neu-info-dot cursor-pointer" title="Edit">i</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
     function renderErrorTable() {
       const tbody = document.getElementById('error-table-body');
       if (!tbody) return;
@@ -3111,16 +3186,141 @@
       `).join('');
     }
 
+    function renderNotesTable() {
+      const tbody = document.getElementById('notes-table-body');
+      if (!tbody) return;
+      const q = (document.getElementById('note-search')?.value || '').trim().toLowerCase();
+
+      const rows = (appData.reagentNotes || []).filter(n => {
+        if (notePriorityFilter !== 'ALL' && n.priority !== notePriorityFilter) return false;
+        if (q && !`${n.date || ''} ${n.reagent || ''} ${n.priority || ''} ${n.title || ''} ${n.detail || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">No reagent notes found</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(n => {
+        const badgeColor =
+          n.priority === 'Critical'
+            ? 'bg-rose-100 text-rose-700'
+            : n.priority === 'Important'
+              ? 'bg-amber-100 text-amber-800'
+              : 'bg-sky-100 text-sky-700';
+
+        const previewText = (n.detail || '').length > 90
+          ? `${n.detail.slice(0, 90)}...`
+          : (n.detail || '-');
+
+        return `
+          <tr class="neu-row align-middle">
+            <td class="py-3 px-3 whitespace-nowrap text-xs text-slate-600">${escapeHtml(n.date || '-')}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <button type="button" onclick="openNoteA4Modal('${n.id}')"
+                class="neu-btn px-3.5 py-2 text-xs font-extrabold text-sky-700 hover:text-sky-900 inline-flex items-center gap-2 cursor-pointer"
+                title="Click to open full A4 Note sheet">
+                <i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i>
+                <span>${escapeHtml(n.reagent || 'Open Note')}</span>
+              </button>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeColor}">${escapeHtml(n.priority || 'Normal')}</span>
+            </td>
+            <td class="py-3 px-3 font-semibold text-slate-800">
+              <button type="button" onclick="openNoteA4Modal('${n.id}')" class="text-left hover:text-sky-700 hover:underline cursor-pointer">
+                ${escapeHtml(n.title || '-')}
+              </button>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-500 max-w-xs truncate">${escapeHtml(previewText)}</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap no-print space-x-1">
+              <button type="button" onclick="openNoteA4Modal('${n.id}')" class="neu-btn px-2.5 py-1 text-[11px] font-bold text-sky-600 cursor-pointer" title="View A4 Sheet">View A4</button>
+              <button type="button" onclick="editNote('${n.id}')" class="neu-info-dot cursor-pointer" title="Edit">i</button>
+              <button type="button" onclick="deleteNote('${n.id}')" class="text-slate-400 hover:text-rose-600 px-1.5 text-xs font-bold cursor-pointer" title="Delete">&times;</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openNoteA4Modal(id) {
+      const n = (appData.reagentNotes || []).find(x => x.id === id);
+      if (!n) return;
+
+      document.getElementById('note-a4-reagent').textContent = n.reagent || 'Reagent Note';
+      document.getElementById('note-a4-title').textContent = n.title || '';
+      document.getElementById('note-a4-date').textContent = n.date || '-';
+      document.getElementById('note-a4-body').textContent = n.detail || '';
+
+      const badge = document.getElementById('note-a4-priority-badge');
+      if (badge) {
+        badge.textContent = n.priority || 'Normal';
+        badge.className =
+          n.priority === 'Critical'
+            ? 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800'
+            : n.priority === 'Important'
+              ? 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800'
+              : 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800';
+      }
+
+      const editBtn = document.getElementById('note-a4-edit-btn');
+      if (editBtn) {
+        editBtn.onclick = () => {
+          closeNoteA4Modal();
+          editNote(n.id);
+        };
+      }
+
+      document.getElementById('note-a4-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeNoteA4Modal() {
+      document.getElementById('note-a4-modal')?.classList.add('hidden');
+    }
+
+    function printNoteA4Sheet() {
+      const paper = document.getElementById('note-a4-paper');
+      if (!paper) return;
+      const printWin = window.open('', '_blank', 'width=900,height=1100');
+      if (!printWin) {
+        window.print();
+        return;
+      }
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8" />
+          <title>${escapeHtml(document.getElementById('note-a4-reagent')?.textContent || 'Reagent Note')}</title>
+          <script src="https://cdn.tailwindcss.com"><\/script>
+          <style>
+            @page { size: A4 portrait; margin: 15mm; }
+            body { font-family: Inter, system-ui, sans-serif; background: #fff; color: #0f172a; }
+          </style>
+        </head>
+        <body class="p-4">
+          ${paper.innerHTML}
+          <script>
+            window.onload = function() { setTimeout(function() { window.print(); window.close(); }, 350); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
+
     function refreshAllViews() {
       renderSummary();
       renderProductionTable();
       renderQcDetailTable();
       renderStockTable();
       renderTransactionsTable();
-      renderPackingTable();
       renderErrorTable();
       renderParametersTable();
       renderManualTable();
+      renderNotesTable();
       lucide.createIcons();
     }
 
@@ -3152,6 +3352,7 @@
       appData.qcDetails.forEach(q => lines.push(['QC_DETAIL', q.date, q.batch, q.param, q.item, q.target, q.result, q.status].map(csvEscape).join(',')));
       appData.transactions.forEach(t => lines.push(['TRANSACTION', t.date, t.type, t.category, t.itemName, t.qty, t.unit, t.purpose || ''].map(csvEscape).join(',')));
       appData.errorLogs.forEach(e => lines.push(['ERROR_LOG', e.date, e.lot || '', `${e.city || ''} / ${e.location || ''}`, e.reagent || '', e.code || '', e.solution || '', e.status || ''].map(csvEscape).join(',')));
+      (appData.reagentNotes || []).forEach(n => lines.push(['REAGENT_NOTE', n.date, n.priority, n.title, n.reagent, '', '', n.detail || ''].map(csvEscape).join(',')));
       downloadTextFile(`ReagentLab_Report_${getSelectedMonth()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
       showToast('CSV file exported');
     }
@@ -3167,7 +3368,8 @@
         `Stock In/Out Transactions: ${txs.length}`,
         `Error Logs: ${errs.length}`,
         `Master Stock Items: ${appData.masterItems.length}`,
-        `Reagent Manual Entries: ${appData.manuals.length}`
+        `Reagent Manual Entries: ${appData.manuals.length}`,
+        `Reagent Notes: ${(appData.reagentNotes || []).length}`
       ].join('\n');
     }
 
@@ -3248,7 +3450,8 @@
             transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
             errorLogs: Array.isArray(parsed.errorLogs) ? parsed.errorLogs : [],
             parameters: Array.isArray(parsed.parameters) ? parsed.parameters : [],
-            manuals: Array.isArray(parsed.manuals) ? parsed.manuals : []
+            manuals: Array.isArray(parsed.manuals) ? parsed.manuals : [],
+            reagentNotes: Array.isArray(parsed.reagentNotes) ? parsed.reagentNotes : []
           };
           saveData();
           refreshAllViews();
@@ -3279,7 +3482,8 @@
         transactions: [],
         errorLogs: [],
         parameters: [],
-        manuals: []
+        manuals: [],
+        reagentNotes: []
       };
       saveData();
       cancelAllClear();
@@ -3294,14 +3498,13 @@
       const monthInput = document.getElementById('global-month');
       if (monthInput) monthInput.value = month;
 
-      ['prod-date', 'qc-date', 'tx-date', 'err-date'].forEach(id => {
+      ['prod-date', 'qc-date', 'tx-date', 'err-date', 'note-date'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = today;
       });
 
       resetProdQcRows([{ target: '', range: '', result: '' }]);
       refreshAllViews();
-      pullFromGoogleSheet(false);
       lucide.createIcons();
     });
   </script>
