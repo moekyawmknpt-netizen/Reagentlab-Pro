@@ -357,13 +357,19 @@
           </nav>
         </div>
 
-        <!-- Month Picker & Quick Drawer Menu -->
+        <!-- Month Picker, Google Sheet Auto-Backup Sync & Quick Drawer Menu -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="neu-inset h-10 px-3 flex items-center gap-1.5">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
             <input type="month" id="global-month" onchange="refreshAllViews()"
               class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none w-[112px] sm:w-auto" />
           </div>
+
+          <button type="button" id="gsheet-sync-btn" onclick="manualSyncGoogleSheet()" title="Sync & Auto-Backup with Google Sheets"
+            class="neu-btn h-10 px-2.5 sm:px-3 text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" id="gsheet-sync-icon" class="w-3.5 h-3.5 text-sky-600"></i>
+            <span id="gsheet-sync-label">Sheet Sync</span>
+          </button>
 
           <button type="button" onclick="exportAllCSV()" title="Export CSV" class="neu-btn h-10 px-2.5 sm:px-3 text-xs font-semibold inline-flex items-center gap-1.5">
             <i data-lucide="download" class="w-3.5 h-3.5 text-sky-600"></i>
@@ -374,12 +380,6 @@
             <i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i>
             <span>Report</span>
           </button>
-
-          <!-- Cloud Sync Status Badge -->
-          <span id="cloud-sync-badge" onclick="syncNowFromUI()" title="Click to Sync with Google Sheet"
-            class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700 cursor-pointer shrink-0">
-            ☁ Sync Ready
-          </span>
 
           <!-- Compact Login Status Badge -->
           <span id="auth-status-badge" onclick="openSettingsModal()" title="Account Status"
@@ -398,11 +398,15 @@
         </div>
       </div>
 
-      <!-- Bold Active Tab Title -->
-      <div class="pt-1">
+      <!-- Bold Active Tab Title + Auto-Backup Status Bar -->
+      <div class="pt-1 flex flex-wrap items-baseline justify-between gap-2">
         <h1 id="page-main-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-800">
           Monthly Summary
         </h1>
+        <div id="autobackup-status-text" class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+          <span>Google Sheet Auto-Backup Ready</span>
+        </div>
       </div>
     </header>
 
@@ -1383,7 +1387,6 @@
   <!-- Reagent Note A4 Page Viewer Modal -->
   <div id="note-a4-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs overflow-y-auto p-3 sm:p-6 flex justify-center items-start">
     <div class="w-full max-w-[210mm] my-auto space-y-3">
-      <!-- Top Action Bar -->
       <div class="neu-card px-4 py-3 flex flex-wrap items-center justify-between gap-2 no-print">
         <div class="flex items-center gap-2">
           <i data-lucide="file-text" class="w-4 h-4 text-sky-600"></i>
@@ -1399,10 +1402,8 @@
         </div>
       </div>
 
-      <!-- A4 Paper Sheet -->
       <div id="note-a4-paper" class="bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-200 p-8 sm:p-12 min-h-[260mm] flex flex-col justify-between">
         <div class="space-y-6">
-          <!-- Document Header -->
           <div class="border-b-2 border-slate-800 pb-4 flex flex-wrap items-start justify-between gap-4">
             <div>
               <div class="text-[11px] font-bold uppercase tracking-widest text-sky-700">ReagentLab Pro — Technical Documentation</div>
@@ -1415,14 +1416,12 @@
             </div>
           </div>
 
-          <!-- Full Note Body -->
           <div class="space-y-2">
             <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Detailed Notes &amp; Handling Instructions</div>
             <div id="note-a4-body" class="text-sm sm:text-[15px] leading-7 text-slate-800 whitespace-pre-line font-normal"></div>
           </div>
         </div>
 
-        <!-- Document Footer -->
         <div class="border-t border-slate-200 pt-4 mt-10 flex items-center justify-between text-[11px] text-slate-400">
           <span>ReagentLab Pro — Clinical Reagent QC &amp; Inventory</span>
           <span>A4 Technical Note Sheet</span>
@@ -1456,26 +1455,38 @@
 
   <!-- Settings Modal -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="neu-card max-w-sm w-full p-6 space-y-5">
+    <div class="neu-card max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <h3 class="text-lg font-extrabold text-slate-800">Setting</h3>
+          <h3 class="text-lg font-extrabold text-slate-800">Setting &amp; Auto-Backup</h3>
           <span id="settings-auth-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">View Only</span>
         </div>
         <button type="button" onclick="closeSettingsModal()" class="neu-btn w-8 h-8 flex items-center justify-center font-bold">&times;</button>
       </div>
 
-      <div class="flex flex-col space-y-3">
-        <button type="button" onclick="syncNowFromUI()" class="neu-btn w-full h-11 px-4 text-xs font-bold text-sky-700 flex items-center justify-center gap-2.5">
-          <i data-lucide="refresh-cw" class="w-4 h-4 text-sky-600"></i>
-          <span>Sync Now (Google Sheet)</span>
-        </button>
+      <!-- Google Sheet Auto-Backup Config -->
+      <div class="neu-card-sm p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700">Google Sheets Auto-Backup</span>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-700 cursor-pointer">
+            <input type="checkbox" id="autobackup-enabled-toggle" onchange="toggleAutoBackupEnabled(this.checked)" class="rounded" />
+            <span>Auto-Save</span>
+          </label>
+        </div>
+        <input type="url" id="gsheet-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+          class="neu-inset w-full px-3 py-1.5 text-xs font-mono" />
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="saveGoogleSheetUrlAndSync()" class="neu-fab h-9 px-3 text-xs font-bold">
+            Save &amp; Backup Now
+          </button>
+          <button type="button" onclick="pullFromGoogleSheet()" class="neu-btn h-9 px-3 text-xs font-bold text-sky-700">
+            Pull From Sheet
+          </button>
+        </div>
+        <div id="gsheet-last-backup-info" class="text-[10px] text-slate-500">Last backup: Never</div>
+      </div>
 
-        <button type="button" id="auto-backup-toggle-btn" onclick="toggleAutoBackup()" class="neu-btn w-full h-11 px-4 text-xs font-bold text-slate-700 flex items-center justify-center gap-2.5">
-          <i data-lucide="cloud-upload" class="w-4 h-4 text-sky-600"></i>
-          <span id="auto-backup-label">Auto Backup: ON</span>
-        </button>
-
+      <div class="flex flex-col space-y-2.5">
         <button type="button" onclick="openAccountLoginModal()" class="neu-btn w-full h-11 px-4 text-xs font-bold text-slate-700 flex items-center justify-center gap-2.5">
           <i data-lucide="user-circle" class="w-4 h-4 text-sky-600"></i>
           <span>Account Login</span>
@@ -1549,7 +1560,184 @@
 
   <script>
     const STORAGE_KEY = 'reagentlab_pro_v1';
+    const AUTOBACKUP_LOCAL_KEY = 'reagentlab_pro_autobackup_v1';
     const AUTH_KEY = 'reagentlab_pro_auth_bbm';
+    const GSHEET_URL_KEY = 'reagentlab_pro_gsheet_url';
+    const AUTOBACKUP_ENABLED_KEY = 'reagentlab_pro_autobackup_enabled';
+    const LAST_BACKUP_KEY = 'reagentlab_pro_last_backup_at';
+    const DEFAULT_GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzcWZSIWSyd_AhiAdfHW-rtEOJPwcKRIisdSE5ptc_gXh2s1zHs4yDlIzHZMVtGjmY-/exec';
+
+    function getGoogleSheetUrl() {
+      try {
+        const saved = localStorage.getItem(GSHEET_URL_KEY);
+        return (saved && saved.trim()) ? saved.trim() : DEFAULT_GSHEET_WEBAPP_URL;
+      } catch (err) {
+        return DEFAULT_GSHEET_WEBAPP_URL;
+      }
+    }
+
+    function setGoogleSheetUrl(url) {
+      try {
+        const clean = String(url || '').trim() || DEFAULT_GSHEET_WEBAPP_URL;
+        localStorage.setItem(GSHEET_URL_KEY, clean);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function isAutoBackupEnabled() {
+      try {
+        const raw = localStorage.getItem(AUTOBACKUP_ENABLED_KEY);
+        return raw === null ? true : raw === 'true';
+      } catch (err) {
+        return true;
+      }
+    }
+
+    function toggleAutoBackupEnabled(enabled) {
+      try {
+        localStorage.setItem(AUTOBACKUP_ENABLED_KEY, String(Boolean(enabled)));
+        updateAutoBackupStatusUI(enabled ? 'Auto-Backup Enabled' : 'Auto-Backup Paused', enabled ? 'emerald' : 'amber');
+        if (enabled) scheduleAutoBackupToSheet(300);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function updateAutoBackupStatusUI(text, color = 'emerald') {
+      const box = document.getElementById('autobackup-status-text');
+      if (box) {
+        const dotClass = color === 'emerald'
+          ? 'bg-emerald-500'
+          : color === 'amber'
+            ? 'bg-amber-500'
+            : 'bg-sky-500 animate-pulse';
+        box.innerHTML = `<span class="w-2 h-2 rounded-full ${dotClass} inline-block"></span><span>${escapeHtml(text)}</span>`;
+      }
+      const infoEl = document.getElementById('gsheet-last-backup-info');
+      if (infoEl) {
+        const lastAt = localStorage.getItem(LAST_BACKUP_KEY);
+        infoEl.textContent = lastAt ? `Last backup: ${lastAt}` : 'Last backup: Never';
+      }
+    }
+
+    let __autoBackupTimer = null;
+    let __hasPendingBackup = false;
+
+    function scheduleAutoBackupToSheet(delayMs = 1500) {
+      __hasPendingBackup = true;
+      try {
+        localStorage.setItem(AUTOBACKUP_LOCAL_KEY, JSON.stringify({
+          savedAt: new Date().toISOString(),
+          data: appData
+        }));
+      } catch (e) {
+        console.error('Local autobackup error:', e);
+      }
+
+      if (!isAutoBackupEnabled()) {
+        updateAutoBackupStatusUI('Saved locally (Auto-Backup Paused)', 'amber');
+        return;
+      }
+
+      updateAutoBackupStatusUI('Auto-backup queued for Google Sheet...', 'sky');
+      clearTimeout(__autoBackupTimer);
+      __autoBackupTimer = setTimeout(() => {
+        pushBackupToGoogleSheet(true);
+      }, delayMs);
+    }
+
+    async function pushBackupToGoogleSheet(silent = false) {
+      const url = getGoogleSheetUrl();
+      if (!url) {
+        if (!silent) showToast('Google Sheet Web App URL is not configured');
+        return;
+      }
+
+      const iconEl = document.getElementById('gsheet-sync-icon');
+      const labelEl = document.getElementById('gsheet-sync-label');
+      if (iconEl) iconEl.classList.add('animate-spin');
+      if (labelEl) labelEl.textContent = 'Syncing...';
+      updateAutoBackupStatusUI('Syncing & backing up to Google Sheet...', 'sky');
+
+      const payload = {
+        action: 'backup',
+        source: 'ReagentLab Pro',
+        timestamp: new Date().toISOString(),
+        data: appData
+      };
+
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const nowStr = new Date().toLocaleString();
+        localStorage.setItem(LAST_BACKUP_KEY, nowStr);
+        __hasPendingBackup = false;
+        updateAutoBackupStatusUI(`Auto-Backed up to Google Sheet (${nowStr})`, 'emerald');
+        if (!silent) showToast('Backed up to Google Sheets successfully');
+      } catch (err) {
+        console.error('Google Sheet backup error:', err);
+        updateAutoBackupStatusUI('Backup retry pending (check connection)', 'amber');
+        if (!silent) showToast('Could not reach Google Sheet — saved in local auto-backup');
+      } finally {
+        if (iconEl) iconEl.classList.remove('animate-spin');
+        if (labelEl) labelEl.textContent = 'Sheet Sync';
+      }
+    }
+
+    async function pullFromGoogleSheet(silent = false) {
+      const url = getGoogleSheetUrl();
+      if (!url) return;
+
+      const iconEl = document.getElementById('gsheet-sync-icon');
+      if (iconEl) iconEl.classList.add('animate-spin');
+
+      try {
+        const res = await fetch(`${url}?action=load&_t=${Date.now()}`, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const json = JSON.parse(text);
+        const remoteData = json?.data || (json?.productionLogs ? json : null);
+
+        if (remoteData && typeof remoteData === 'object') {
+          appData = { ...createInitialData(), ...remoteData };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          localStorage.setItem(AUTOBACKUP_LOCAL_KEY, JSON.stringify({
+            savedAt: new Date().toISOString(),
+            data: appData
+          }));
+          refreshAllViews();
+          const nowStr = new Date().toLocaleString();
+          localStorage.setItem(LAST_BACKUP_KEY, nowStr);
+          updateAutoBackupStatusUI(`Synced from Google Sheet (${nowStr})`, 'emerald');
+          if (!silent) showToast('Loaded latest data from Google Sheets');
+        } else if (!silent) {
+          showToast('Connected to Google Sheet (no remote snapshot found)');
+        }
+      } catch (err) {
+        console.warn('Pull from Google Sheet skipped/failed:', err);
+        if (!silent) showToast('Using local data (Sheet pull unavailable or CORS-restricted)');
+      } finally {
+        if (iconEl) iconEl.classList.remove('animate-spin');
+      }
+    }
+
+    function manualSyncGoogleSheet() {
+      pushBackupToGoogleSheet(false);
+    }
+
+    function saveGoogleSheetUrlAndSync() {
+      const input = document.getElementById('gsheet-url-input');
+      if (input && input.value.trim()) {
+        setGoogleSheetUrl(input.value.trim());
+      }
+      pushBackupToGoogleSheet(false);
+    }
 
     function createInitialData() {
       const today = new Date().toISOString().slice(0, 10);
@@ -1684,6 +1872,7 @@
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        scheduleAutoBackupToSheet(1500);
       } catch (err) {
         console.error('Failed to save data:', err);
       }
@@ -1805,7 +1994,7 @@
       refreshAllViews();
     }
 
-    function requireEditPermission(actionLabel = 'perform this action') {
+    function requireEditPermission(actionLabel = 'edit or delete records') {
       if (isAuthorizedEditor) return true;
       showToast(`View-only mode: Please login with Operator Name & Passcode (BBM) in Setting to ${actionLabel}`);
       return false;
@@ -1840,7 +2029,7 @@
 
     function syncItemNameInput(sourceId) {
       const map = {
-        'item-name': 'item-name',
+        'item-name': 'prod-reagent',
         'item-name-qc': 'qc-item',
         'item-name-stock': 'item-name',
         'item-name-sop': 'param-name',
@@ -2028,6 +2217,15 @@
       try {
         cancelAllClear();
         updateAuthUI();
+        const urlInput = document.getElementById('gsheet-url-input');
+        if (urlInput) urlInput.value = getGoogleSheetUrl();
+        const toggleEl = document.getElementById('autobackup-enabled-toggle');
+        if (toggleEl) toggleEl.checked = isAutoBackupEnabled();
+        const infoEl = document.getElementById('gsheet-last-backup-info');
+        if (infoEl) {
+          const lastAt = localStorage.getItem(LAST_BACKUP_KEY);
+          infoEl.textContent = lastAt ? `Last backup: ${lastAt}` : 'Last backup: Never';
+        }
         const modal = document.getElementById('settings-modal');
         if (modal) modal.classList.remove('hidden');
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -2129,6 +2327,194 @@
       }
     }
 
+    // JSON Backup Export & Import
+    function exportJsonBackup() {
+      try {
+        const blob = new Blob([JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          gsheetUrl: getGoogleSheetUrl(),
+          data: appData
+        }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ReagentLab_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON backup exported');
+      } catch (err) {
+        console.error('JSON export failed:', err);
+      }
+    }
+
+    function handleImportBackup(event) {
+      if (!requireEditPermission('import backup data')) {
+        event.target.value = '';
+        return;
+      }
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const imported = parsed?.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+          appData = { ...createInitialData(), ...imported };
+          saveData();
+          refreshAllViews();
+          closeSettingsModal();
+          showToast('Backup imported & auto-backup scheduled');
+        } catch (err) {
+          console.error('JSON import error:', err);
+          showToast('Invalid JSON backup file');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // CSV Export
+    function csvEscape(val) {
+      const s = String(val ?? '');
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function exportAllCSV() {
+      try {
+        const lines = [];
+        lines.push(['Section', 'Date', 'Batch/Code', 'Category/Item', 'Detail 1', 'Detail 2', 'Status', 'Notes'].map(csvEscape).join(','));
+        (appData.productionLogs || []).forEach(p => {
+          lines.push(['Production', p.date, p.batch, `${p.category} - ${p.reagent}`, `${p.qty} ${p.unit}`, (p.qcRows || []).map(r => `${r.target}/${r.range}/${r.result}`).join('; '), p.qcStatus, p.notes].map(csvEscape).join(','));
+        });
+        (appData.qcDetails || []).forEach(q => {
+          lines.push(['QC_Detail', q.date, q.batch, q.item, q.param, `${q.target} -> ${q.result}`, q.status, q.notes].map(csvEscape).join(','));
+        });
+        (appData.masterItems || []).forEach(m => {
+          lines.push(['Master_Stock', '', '', `${m.category} - ${m.name}`, `Opening:${m.opening} ${m.unit}`, `Reorder:${m.reorder}`, m.supplier, ''].map(csvEscape).join(','));
+        });
+        (appData.transactions || []).forEach(t => {
+          lines.push(['Transaction', t.date, t.type, `${t.category} - ${t.itemName}`, `${t.qty} ${t.unit}`, t.purpose, t.type, ''].map(csvEscape).join(','));
+        });
+        (appData.errorLogs || []).forEach(e => {
+          lines.push(['Error_Log', e.date, e.lot, `${e.city} - ${e.location} - ${e.reagent}`, e.error, e.cause, e.status, e.solution].map(csvEscape).join(','));
+        });
+
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ReagentLab_Report_${getActiveMonth()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('CSV exported');
+      } catch (err) {
+        console.error('CSV export error:', err);
+      }
+    }
+
+    // Report Modal & Helpers
+    function buildReportSummaryText() {
+      const month = getActiveMonth();
+      const prods = (appData.productionLogs || []).filter(p => (p.date || '').startsWith(month));
+      const passCount = prods.filter(p => p.qcStatus === 'Pass').length;
+      const openErrs = (appData.errorLogs || []).filter(e => e.status !== 'Resolved');
+
+      return [
+        `REAGENTLAB PRO — MONTHLY REPORT (${month})`,
+        `Generated: ${new Date().toLocaleString()}`,
+        `Google Sheet WebApp: ${getGoogleSheetUrl()}`,
+        `--------------------------------------------------`,
+        `Batches Produced (${month}): ${prods.length} (QC Pass: ${passCount})`,
+        `Master Stock Items: ${(appData.masterItems || []).length}`,
+        `Stock Transactions: ${(appData.transactions || []).length}`,
+        `SOP Standards: ${(appData.parameters || []).length}`,
+        `Manual Parameters: ${(appData.manuals || []).length}`,
+        `Open Errors: ${openErrs.length}`,
+        `--------------------------------------------------`,
+        `Recent Production Batches:`,
+        ...prods.slice(0, 10).map(p => `  - [${p.date}] ${p.batch} | ${p.reagent} | ${p.qty} ${p.unit} | ${p.qcStatus}`)
+      ].join('\n');
+    }
+
+    function openReportModal() {
+      const box = document.getElementById('report-preview-box');
+      if (box) box.value = buildReportSummaryText();
+      document.getElementById('report-modal')?.classList.remove('hidden');
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal')?.classList.add('hidden');
+    }
+
+    function printA4Report() {
+      closeReportModal();
+      window.print();
+    }
+
+    function downloadHtmlReport() {
+      const text = buildReportSummaryText();
+      const htmlDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ReagentLab Report</title><style>body{font-family:monospace;padding:24px;white-space:pre-wrap;}</style></head><body>${escapeHtml(text)}</body></html>`;
+      const blob = new Blob([htmlDoc], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ReagentLab_Report_${getActiveMonth()}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('HTML report saved');
+    }
+
+    function copyReportText() {
+      const text = buildReportSummaryText();
+      navigator.clipboard?.writeText(text).then(() => {
+        showToast('Report copied to clipboard');
+      }).catch(() => {
+        showToast('Unable to copy automatically');
+      });
+    }
+
+    // Note A4 Modal Viewer
+    function openNoteA4Modal(id) {
+      const n = (appData.reagentNotes || []).find(x => x.id === id);
+      if (!n) return;
+      document.getElementById('note-a4-reagent').textContent = n.reagent || 'Reagent';
+      document.getElementById('note-a4-title').textContent = n.title || 'Note';
+      document.getElementById('note-a4-date').textContent = n.date || '-';
+      document.getElementById('note-a4-body').textContent = n.detail || '';
+      const badge = document.getElementById('note-a4-priority-badge');
+      if (badge) {
+        badge.textContent = n.priority || 'Normal';
+        badge.className = n.priority === 'Critical'
+          ? 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800'
+          : n.priority === 'Important'
+            ? 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800'
+            : 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800';
+      }
+      const editBtn = document.getElementById('note-a4-edit-btn');
+      if (editBtn) {
+        editBtn.onclick = () => {
+          closeNoteA4Modal();
+          editNote(n.id);
+        };
+      }
+      document.getElementById('note-a4-modal')?.classList.remove('hidden');
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function closeNoteA4Modal() {
+      document.getElementById('note-a4-modal')?.classList.add('hidden');
+    }
+
+    function printNoteA4Sheet() {
+      window.print();
+    }
+
     function resetProdQcRows(rows = [{ target: '', range: '', result: '' }]) {
       const container = document.getElementById('prod-qc-rows');
       if (!container) return;
@@ -2211,10 +2597,16 @@
       const lowStockList = document.getElementById('summary-low-stock-list');
       const badgeEl = document.getElementById('low-stock-count-badge');
       if (lowStockList) {
-        const lowItems = (appData.masterItems || []).filter(m => Number(m.opening || 0) <= Number(m.reorder || 0));
+        const lowItems = (appData.masterItems || []).filter(m => {
+          const itemTxs = (appData.transactions || []).filter(t => String(t.itemName || '').toLowerCase() === String(m.name || '').toLowerCase());
+          const inQty = itemTxs.filter(t => t.type === 'IN').reduce((s, t) => s + Number(t.qty || 0), 0);
+          const outQty = itemTxs.filter(t => t.type === 'OUT').reduce((s, t) => s + Number(t.qty || 0), 0);
+          const closing = Number(m.opening || 0) + inQty - outQty;
+          return closing <= Number(m.reorder || 0);
+        });
         if (badgeEl) badgeEl.textContent = `${lowItems.length} Items`;
         lowStockList.innerHTML = lowItems.length
-          ? lowItems.map(m => `<div class="py-1.5 neu-row flex justify-between"><span class="font-semibold">${escapeHtml(m.name)}</span><span class="text-xs text-rose-600 font-bold">Stock: ${escapeHtml(m.opening)} / Reorder: ${escapeHtml(m.reorder)}</span></div>`).join('')
+          ? lowItems.map(m => `<div class="py-1.5 neu-row flex justify-between"><span class="font-semibold">${escapeHtml(m.name)}</span><span class="text-xs text-rose-600 font-bold">Reorder: ${escapeHtml(m.reorder)}</span></div>`).join('')
           : `<div class="text-xs text-slate-400 py-2">All stock levels are above reorder thresholds.</div>`;
       }
 
@@ -2472,6 +2864,7 @@
           <td class="py-3 px-3 text-xs">${escapeHtml(p.qcTarget)}</td>
           <td class="py-3 px-3 text-xs">${escapeHtml(p.storage)}</td>
           <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="sendSopToQc('${escapeHtml(p.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-emerald-700">QC</button>
             <button type="button" onclick="editParameter('${escapeHtml(p.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-sky-700">Edit</button>
             <button type="button" onclick="deleteParameter('${escapeHtml(p.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-rose-600">Del</button>
           </td>
@@ -3018,6 +3411,45 @@
       showToast('SOP record deleted');
     }
 
+    function sendSopToQc(id) {
+      if (!requireEditPermission('create QC records from SOP')) return;
+      const sop = (appData.parameters || []).find(x => x.id === id);
+      if (!sop) return;
+
+      cancelEditQc();
+      switchTab('qc-detail');
+
+      const itemInput = document.getElementById('qc-item');
+      const paramInput = document.getElementById('qc-param');
+      const targetInput = document.getElementById('qc-target');
+      const notesInput = document.getElementById('qc-notes');
+      const batchInput = document.getElementById('qc-batch');
+
+      if (itemInput) {
+        itemInput.value = sop.name || '';
+        ensureItemRegistered(sop.name || '');
+      }
+      if (paramInput) {
+        paramInput.value = sop.ph ? 'pH / QC Check' : 'QC Check';
+      }
+      if (targetInput) {
+        targetInput.value = sop.qcTarget || sop.ph || '';
+      }
+      if (notesInput) {
+        notesInput.value = sop.category ? `SOP: ${sop.category}` : '';
+      }
+
+      const latestBatch = (appData.productionLogs || []).find(
+        p => String(p.reagent || '').toLowerCase() === String(sop.name || '').toLowerCase()
+      );
+      if (batchInput && latestBatch && latestBatch.batch) {
+        batchInput.value = latestBatch.batch;
+      }
+
+      showToast(`Loaded "${sop.name}" into Batch & Item QC`);
+      batchInput?.focus();
+    }
+
     // 7. REAGENT MANUAL FORM HANDLERS
     document.getElementById('form-manual')?.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -3039,9 +3471,9 @@
         const factor = (document.getElementById('manual-factor')?.value || '').trim();
         const calType = (document.getElementById('manual-cal-type')?.value || '').trim();
 
-        const pNum = parseFloat(primaryWl);
-        const sNum = parseFloat(secWl);
-        if (!Number.isNaN(pNum) && !Number.isNaN(sNum) && pNum >= sNum) {
+        const priNum = parseFloat(primaryWl);
+        const secNum = parseFloat(secWl);
+        if (secWl && secWl.toLowerCase() !== 'none' && !Number.isNaN(priNum) && !Number.isNaN(secNum) && priNum >= secNum) {
           showToast('Primary Wavelength must be strictly less than Sec Wavelength');
           return;
         }
@@ -3185,455 +3617,7 @@
       showToast('Reagent note deleted');
     }
 
-
-    // =========================================================================
-    // GOOGLE APPS SCRIPT CLOUD SYNC & AUTO-BACKUP ENGINE
-    // =========================================================================
-    const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzcWZSIWSyd_AhiAdfHW-rtEOJPwcKRIisdSE5ptc_gXh2s1zHs4yDlIzHZMVtGjmY-/exec';
-    const SYNC_KEY = 'reagentlab_pro_main';
-    const AUTO_BACKUP_KEY = 'reagentlab_pro_autobackup';
-    const UPDATED_AT_KEY = 'reagentlab_pro_updated_at';
-
-    let autoBackupEnabled = loadAutoBackupSetting();
-    let isSyncing = false;
-    let pendingAutoBackupTimer = null;
-    let lastSyncedTimestamp = loadLastSyncedTimestamp();
-
-    function loadAutoBackupSetting() {
-      try {
-        const val = localStorage.getItem(AUTO_BACKUP_KEY);
-        return val === null ? true : val === 'true';
-      } catch (err) {
-        return true;
-      }
-    }
-
-    function loadLastSyncedTimestamp() {
-      try {
-        return localStorage.getItem(UPDATED_AT_KEY) || '';
-      } catch (err) {
-        return '';
-      }
-    }
-
-    function saveLastSyncedTimestamp(ts) {
-      lastSyncedTimestamp = ts || new Date().toISOString();
-      try {
-        localStorage.setItem(UPDATED_AT_KEY, lastSyncedTimestamp);
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    function toggleAutoBackup() {
-      autoBackupEnabled = !autoBackupEnabled;
-      try {
-        localStorage.setItem(AUTO_BACKUP_KEY, String(autoBackupEnabled));
-      } catch (err) {
-        console.error(err);
-      }
-      updateSyncBadgeUI('idle');
-      showToast(autoBackupEnabled ? 'Auto Backup to Google Sheet enabled' : 'Auto Backup paused');
-      if (autoBackupEnabled) {
-        scheduleAutoBackup('toggle-on');
-      }
-    }
-
-    function updateSyncBadgeUI(state = 'idle', detail = '') {
-      const badge = document.getElementById('cloud-sync-badge');
-      const autoLabel = document.getElementById('auto-backup-label');
-      if (autoLabel) {
-        autoLabel.textContent = `Auto Backup: ${autoBackupEnabled ? 'ON' : 'OFF'}`;
-      }
-      if (!badge) return;
-
-      if (state === 'syncing') {
-        badge.textContent = '☁ Syncing...';
-        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700 animate-pulse cursor-pointer shrink-0';
-      } else if (state === 'ok') {
-        const shortTime = detail || (lastSyncedTimestamp ? lastSyncedTimestamp.slice(11, 19) : 'OK');
-        badge.textContent = `☁ Synced ${shortTime}`;
-        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 cursor-pointer shrink-0';
-      } else if (state === 'error') {
-        badge.textContent = '☁ Sync Retry';
-        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 cursor-pointer shrink-0';
-      } else {
-        badge.textContent = autoBackupEnabled ? '☁ Auto-Backup ON' : '☁ Sync Ready';
-        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700 cursor-pointer shrink-0';
-      }
-    }
-
-    function normalizeRemotePayload(rawPayload) {
-      if (!rawPayload) return null;
-      if (typeof rawPayload === 'string') {
-        try {
-          return JSON.parse(rawPayload);
-        } catch (err) {
-          return null;
-        }
-      }
-      return rawPayload;
-    }
-
-    async function pullFromGoogleSheet(silent = false) {
-      if (!GOOGLE_SHEET_WEBAPP_URL) {
-        if (!silent) showToast('Google Sheet Web App URL is not configured');
-        return null;
-      }
-      isSyncing = true;
-      updateSyncBadgeUI('syncing');
-      try {
-        const url = `${GOOGLE_SHEET_WEBAPP_URL}?key=${encodeURIComponent(SYNC_KEY)}&_t=${Date.now()}`;
-        const res = await fetch(url, {
-          method: 'GET',
-          mode: 'cors',
-          redirect: 'follow',
-          cache: 'no-store'
-        });
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-
-        const text = await res.text();
-        let json;
-        try {
-          json = JSON.parse(text);
-        } catch (parseErr) {
-          throw new Error('Invalid JSON response from Apps Script');
-        }
-
-        if (json && json.status === 'error') {
-          throw new Error(json.message || 'Apps Script error');
-        }
-
-        const remotePayload = normalizeRemotePayload(json ? json.payload : null);
-        if (remotePayload && typeof remotePayload === 'object') {
-          appData = { ...createInitialData(), ...remotePayload };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-          if (json.updatedAt) {
-            saveLastSyncedTimestamp(String(json.updatedAt));
-          }
-          refreshAllViews();
-          updateSyncBadgeUI('ok');
-          if (!silent) showToast('Pulled latest data from Google Sheet');
-          return appData;
-        } else {
-          updateSyncBadgeUI('idle');
-          if (!silent) showToast('Google Sheet is empty — pushing local data...');
-          return null;
-        }
-      } catch (err) {
-        console.error('Pull from Google Sheet failed:', err);
-        updateSyncBadgeUI('error');
-        if (!silent) showToast(`Could not pull google sheet: ${err.message}`);
-        return null;
-      } finally {
-        isSyncing = false;
-      }
-    }
-
-    async function pushToGoogleSheet(reason = 'auto-backup', silent = true) {
-      if (!GOOGLE_SHEET_WEBAPP_URL) return false;
-      const nowIso = new Date().toISOString();
-      saveLastSyncedTimestamp(nowIso);
-      isSyncing = true;
-      updateSyncBadgeUI('syncing');
-
-      try {
-        const bodyData = JSON.stringify({
-          key: SYNC_KEY,
-          updatedAt: nowIso,
-          reason: reason,
-          payload: appData
-        });
-
-        // Apps Script doPost works reliably with text/plain without preflight issues
-        const res = await fetch(GOOGLE_SHEET_WEBAPP_URL, {
-          method: 'POST',
-          mode: 'cors',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: bodyData
-        });
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-
-        const text = await res.text();
-        let json = {};
-        try {
-          json = JSON.parse(text);
-        } catch (_) {
-          // If opaque/non-JSON text returned after 200 OK, treat as delivered
-        }
-
-        if (json && json.status === 'error') {
-          throw new Error(json.message || 'Apps Script push error');
-        }
-
-        updateSyncBadgeUI('ok', nowIso.slice(11, 19));
-        if (!silent) showToast('Backed up to Google Sheet');
-        return true;
-      } catch (err) {
-        console.warn('CORS/fetch push warning, attempting no-cors fallback:', err);
-        try {
-          await fetch(GOOGLE_SHEET_WEBAPP_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              key: SYNC_KEY,
-              updatedAt: nowIso,
-              reason: reason,
-              payload: appData
-            })
-          });
-          updateSyncBadgeUI('ok', nowIso.slice(11, 19));
-          if (!silent) showToast('Auto-backup sent to Google Sheet');
-          return true;
-        } catch (fallbackErr) {
-          console.error('Push to Google Sheet failed:', fallbackErr);
-          updateSyncBadgeUI('error');
-          if (!silent) showToast(`Google Sheet backup failed: ${fallbackErr.message}`);
-          return false;
-        }
-      } finally {
-        isSyncing = false;
-      }
-    }
-
-    function scheduleAutoBackup(reason = 'data-change') {
-      if (!autoBackupEnabled) return;
-      clearTimeout(pendingAutoBackupTimer);
-      pendingAutoBackupTimer = setTimeout(() => {
-        pushToGoogleSheet(reason, true);
-      }, 900);
-    }
-
-    async function syncNowFromUI() {
-      const pulled = await pullFromGoogleSheet(false);
-      if (!pulled) {
-        await pushToGoogleSheet('manual-initial-push', false);
-      }
-    }
-
-    // Wrap saveData so every local save automatically schedules Google Sheet backup
-    const __origSaveData = saveData;
-    saveData = function() {
-      __origSaveData();
-      scheduleAutoBackup('saveData');
-    };
-
-    // =========================================================================
-    // NOTE A4 MODAL, REPORT EXPORT, CSV & JSON BACKUP HELPERS
-    // =========================================================================
-    let activeA4NoteId = null;
-
-    function openNoteA4Modal(id) {
-      const note = (appData.reagentNotes || []).find(n => n.id === id);
-      if (!note) return;
-      activeA4NoteId = note.id;
-      const modal = document.getElementById('note-a4-modal');
-      if (!modal) return;
-
-      document.getElementById('note-a4-reagent').textContent = note.reagent || 'Reagent Note';
-      document.getElementById('note-a4-title').textContent = note.title || '';
-      document.getElementById('note-a4-date').textContent = note.date || '-';
-      document.getElementById('note-a4-body').textContent = note.detail || '';
-
-      const badge = document.getElementById('note-a4-priority-badge');
-      const prio = note.priority || 'Normal';
-      badge.textContent = prio;
-      badge.className = prio === 'Critical'
-        ? 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800'
-        : prio === 'Important'
-          ? 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800'
-          : 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800';
-
-      const editBtn = document.getElementById('note-a4-edit-btn');
-      if (editBtn) {
-        editBtn.onclick = () => {
-          closeNoteA4Modal();
-          editNote(note.id);
-        };
-      }
-
-      modal.classList.remove('hidden');
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
-    }
-
-    function closeNoteA4Modal() {
-      document.getElementById('note-a4-modal')?.classList.add('hidden');
-      activeA4NoteId = null;
-    }
-
-    function printNoteA4Sheet() {
-      window.print();
-    }
-
-    function buildMonthlyReportText() {
-      const month = getActiveMonth();
-      const prods = (appData.productionLogs || []).filter(p => (p.date || '').startsWith(month));
-      const qcs = (appData.qcDetails || []).filter(q => (q.date || '').startsWith(month));
-      const errs = (appData.errorLogs || []).filter(e => (e.date || '').startsWith(month));
-      const stocks = appData.masterItems || [];
-
-      const lines = [
-        `REAGENTLAB PRO — MONTHLY SUMMARY REPORT (${month})`,
-        `Generated: ${new Date().toLocaleString()}`,
-        `Last Cloud Sync: ${lastSyncedTimestamp || 'Not synced yet'}`,
-        `============================================================`,
-        `1. PRODUCTION LOGS (${prods.length} records in ${month})`,
-        ...prods.map(p => ` - [${p.date}] Batch ${p.batch} | ${p.reagent} (${p.category}) | Qty: ${p.qty} ${p.unit} | QC: ${p.qcStatus} | ${p.notes || ''}`),
-        ``,
-        `2. BATCH & ITEM QC (${qcs.length} records in ${month})`,
-        ...qcs.map(q => ` - [${q.date}] Batch ${q.batch} | ${q.item} | ${q.param}: Target ${q.target} -> Result ${q.result} (${q.status})`),
-        ``,
-        `3. MASTER STOCK (${stocks.length} items)`,
-        ...stocks.map(m => {
-          const txs = (appData.transactions || []).filter(t => String(t.itemName || '').toLowerCase() === String(m.name || '').toLowerCase());
-          const inQ = txs.filter(t => t.type === 'IN').reduce((s, t) => s + Number(t.qty || 0), 0);
-          const outQ = txs.filter(t => t.type === 'OUT').reduce((s, t) => s + Number(t.qty || 0), 0);
-          const closing = Number(m.opening || 0) + inQ - outQ;
-          return ` - ${m.name} (${m.category}): Opening ${m.opening} + IN ${inQ} - OUT ${outQ} = Closing ${closing} ${m.unit} (Reorder: ${m.reorder})`;
-        }),
-        ``,
-        `4. ERROR LOGS (${errs.length} records in ${month})`,
-        ...errs.map(e => ` - [${e.date}] ${e.city} / ${e.location} | ${e.reagent} (${e.lot || '-'}) | Error: ${e.error} | Cause: ${e.cause} | Fix: ${e.solution} [${e.status}]`)
-      ];
-      return lines.join('\n');
-    }
-
-    function openReportModal() {
-      const box = document.getElementById('report-preview-box');
-      if (box) box.value = buildMonthlyReportText();
-      document.getElementById('report-modal')?.classList.remove('hidden');
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
-    }
-
-    function closeReportModal() {
-      document.getElementById('report-modal')?.classList.add('hidden');
-    }
-
-    function printA4Report() {
-      window.print();
-    }
-
-    function copyReportText() {
-      const txt = buildMonthlyReportText();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => showToast('Report copied to clipboard')).catch(() => showToast('Copy failed'));
-      } else {
-        const box = document.getElementById('report-preview-box');
-        if (box) {
-          box.select();
-          document.execCommand('copy');
-          showToast('Report copied to clipboard');
-        }
-      }
-    }
-
-    function downloadHtmlReport() {
-      const month = getActiveMonth();
-      const text = escapeHtml(buildMonthlyReportText());
-      const docHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>ReagentLab Report ${escapeHtml(month)}</title><style>body{font-family:monospace;padding:24px;white-space:pre-wrap;line-height:1.5;}</style></head><body>${text}</body></html>`;
-      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `ReagentLab_Report_${month}.html`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      showToast('HTML report downloaded');
-    }
-
-    function csvCell(val) {
-      const s = String(val ?? '').replace(/"/g, '""');
-      return `"${s}"`;
-    }
-
-    function exportAllCSV() {
-      const month = getActiveMonth();
-      const rows = [
-        ['Section', 'Date', 'Batch/Lot/City', 'Category/Location', 'Item/Reagent', 'Qty/Param/Title', 'Unit/Target/Priority', 'Result/Status/Detail']
-      ];
-
-      (appData.productionLogs || []).forEach(p => {
-        rows.push(['Production', p.date, p.batch, p.category, p.reagent, p.qty, p.unit, p.qcStatus]);
-      });
-      (appData.qcDetails || []).forEach(q => {
-        rows.push(['QC', q.date, q.batch, q.item, q.param, q.target, q.result, q.status]);
-      });
-      (appData.masterItems || []).forEach(m => {
-        rows.push(['MasterStock', '', m.supplier || '', m.category, m.name, m.opening, m.unit, `Reorder:${m.reorder}`]);
-      });
-      (appData.transactions || []).forEach(t => {
-        rows.push(['Transaction', t.date, t.type, t.category, t.itemName, t.qty, t.unit, t.purpose]);
-      });
-      (appData.errorLogs || []).forEach(e => {
-        rows.push(['ErrorLog', e.date, `${e.city} (${e.lot || ''})`, e.location, e.reagent, e.error, e.cause, `${e.solution} [${e.status}]`]);
-      });
-
-      const csv = rows.map(r => r.map(csvCell).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `ReagentLab_Export_${month}.csv`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      showToast('CSV exported');
-    }
-
-    function exportJsonBackup() {
-      const stamp = new Date().toISOString().slice(0, 10);
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        syncKey: SYNC_KEY,
-        data: appData
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `ReagentLab_Backup_${stamp}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      showToast('JSON backup exported');
-    }
-
-    function handleImportBackup(event) {
-      if (!requireEditPermission('import backup data')) {
-        event.target.value = '';
-        return;
-      }
-      const file = event.target?.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(String(e.target?.result || '{}'));
-          const candidate = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-          appData = { ...createInitialData(), ...candidate };
-          saveData();
-          refreshAllViews();
-          closeSettingsModal();
-          showToast('Backup imported & synced to Google Sheet');
-        } catch (err) {
-          console.error('Import error:', err);
-          showToast('Invalid JSON backup file');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
-      updateSyncBadgeUI(lastSyncedTimestamp ? 'ok' : 'idle');
-      pullFromGoogleSheet(true);
       try {
         const today = new Date().toISOString().slice(0, 10);
         const currentMonth = today.slice(0, 7);
@@ -3649,9 +3633,22 @@
           resetProdQcRows([{ target: '', range: '', result: '' }]);
         }
         updateAuthUI();
+        updateAutoBackupStatusUI(isAutoBackupEnabled() ? 'Google Sheet Auto-Backup Ready' : 'Auto-Backup Paused', isAutoBackupEnabled() ? 'emerald' : 'amber');
+
         if (typeof refreshAllViews === 'function') {
           refreshAllViews();
         }
+
+        // Pull latest data from Google Sheet on load if available
+        pullFromGoogleSheet(true);
+
+        // Periodic auto-backup every 5 minutes if there are unsynced changes
+        setInterval(() => {
+          if (__hasPendingBackup && isAutoBackupEnabled()) {
+            pushBackupToGoogleSheet(true);
+          }
+        }, 5 * 60 * 1000);
+
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
         }
