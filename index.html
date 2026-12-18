@@ -254,6 +254,22 @@
       scrollbar-width: none;
     }
 
+    /* Scrollable Item List Container for Tables */
+    .table-scroll-box {
+      max-height: 410px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border-radius: 14px;
+    }
+
+    .table-scroll-box thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #eaedf1;
+      box-shadow: 0 1px 0 rgba(197, 205, 214, 0.7);
+    }
+
     @media print {
       @page {
         size: A4 landscape;
@@ -270,6 +286,10 @@
         box-shadow: none !important;
         border: 1px solid #cbd5e1 !important;
         background: #ffffff !important;
+      }
+      .table-scroll-box {
+        max-height: none !important;
+        overflow: visible !important;
       }
     }
   </style>
@@ -359,18 +379,13 @@
 
         <!-- Month Picker & Quick Drawer Menu -->
         <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <button type="button" id="cloud-sync-btn" onclick="syncFromGoogleSheet(true)" title="Sync with Google Sheet"
-            class="neu-btn h-10 px-3 text-xs font-bold inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial shrink-0">
-            <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-sky-500"></span>
-            <span id="cloud-sync-label">Cloud Sync</span>
-          </button>
-
-          <div class="relative neu-inset h-10 px-3 flex items-center justify-center gap-1.5 flex-1 sm:flex-initial min-w-[104px] cursor-pointer">
+          <button type="button" onclick="openHeaderMonthPicker()" title="Click to choose Month & Year"
+            class="relative neu-inset h-10 px-3 flex items-center justify-center gap-1.5 flex-1 sm:flex-initial min-w-[104px] cursor-pointer">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-600 shrink-0 pointer-events-none"></i>
             <span id="global-month-display" class="text-xs font-bold text-slate-700 pointer-events-none tracking-tight">12/2026</span>
             <input type="month" id="global-month" onchange="handleGlobalMonthChange()"
               class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
-          </div>
+          </button>
 
           <button type="button" onclick="openReportModal()" title="Generate Report"
             class="neu-btn h-10 px-3 text-xs font-semibold inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial shrink-0">
@@ -505,12 +520,8 @@
                   <div id="combo-menu-prod-unit" class="hidden absolute z-30 mt-1.5 w-full neu-card-sm max-h-52 overflow-y-auto py-1"></div>
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">QC Status</label>
-                  <select id="prod-qc-status" class="neu-inset w-full px-3.5 py-2 text-sm font-semibold">
-                    <option value="Pass">Pass</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Fail">Fail</option>
-                  </select>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">QC Check Machine</label>
+                  <input type="text" id="prod-qc-machine" placeholder="Enter QC machine name..." class="neu-inset w-full px-3.5 py-2 text-sm" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Notes</label>
@@ -518,12 +529,12 @@
                 </div>
               </div>
 
-              <!-- QC Target / Range / Result 3-Box Repeater -->
+              <!-- QC Name / Target / Range / Result 4-Box Repeater -->
               <div class="p-3.5 rounded-2xl bg-[#e1e7ed]/70 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-slate-700">QC Target / QC Range / Result</span>
+                  <span class="text-xs font-bold text-slate-700">Name / QC Target / QC Range / Result</span>
                   <button type="button" onclick="addProdQcRow()" class="neu-btn px-3 py-1 text-xs font-bold text-sky-700">
-                    + Add QC Row (3 Boxes)
+                    + Add QC Row (4 Boxes)
                   </button>
                 </div>
                 <div id="prod-qc-rows" class="space-y-2"></div>
@@ -559,7 +570,7 @@
                 class="neu-inset w-full sm:w-64 px-3.5 py-2 text-xs sm:text-sm" />
             </div>
 
-            <div class="w-full overflow-x-auto rounded-xl">
+            <div class="w-full table-scroll-box">
               <table class="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
@@ -568,10 +579,10 @@
                     <th class="py-3 px-3">Category</th>
                     <th class="py-3 px-3">Item Name</th>
                     <th class="py-3 px-3">Qty</th>
-                    <th class="py-3 px-3">QC Target / Range / Result</th>
-                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3">Name / QC Target / QC Range / Result</th>
+                    <th class="py-3 px-3">QC Check Machine</th>
                     <th class="py-3 px-3">Notes</th>
-                    <th class="py-3 px-3 text-right">Action</th>
+                    <th class="py-3 px-3 text-right no-print">Action</th>
                   </tr>
                 </thead>
                 <tbody id="production-table-body"></tbody>
@@ -660,7 +671,7 @@
                 class="neu-inset w-full sm:w-64 px-3.5 py-2 text-xs sm:text-sm" />
             </div>
 
-            <div class="w-full overflow-x-auto rounded-xl">
+            <div class="w-full table-scroll-box">
               <table class="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
@@ -672,7 +683,7 @@
                     <th class="py-3 px-3">Result</th>
                     <th class="py-3 px-3">Status</th>
                     <th class="py-3 px-3">Notes</th>
-                    <th class="py-3 px-3 text-right">Action</th>
+                    <th class="py-3 px-3 text-right no-print">Action</th>
                   </tr>
                 </thead>
                 <tbody id="qc-detail-table-body"></tbody>
@@ -754,7 +765,7 @@
                 class="neu-inset w-full sm:w-64 px-3.5 py-2 text-xs sm:text-sm" />
             </div>
 
-            <div class="w-full overflow-x-auto rounded-xl">
+            <div class="w-full table-scroll-box">
               <table class="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
@@ -767,7 +778,7 @@
                     <th class="py-3 px-3">Closing</th>
                     <th class="py-3 px-3">Reorder</th>
                     <th class="py-3 px-3">Status</th>
-                    <th class="py-3 px-3 text-right">Action</th>
+                    <th class="py-3 px-3 text-right no-print">Action</th>
                   </tr>
                 </thead>
                 <tbody id="stock-table-body"></tbody>
@@ -881,7 +892,7 @@
               </div>
             </div>
 
-            <div class="w-full overflow-x-auto rounded-xl">
+            <div class="w-full table-scroll-box">
               <table class="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
@@ -891,7 +902,7 @@
                     <th class="py-3 px-3">Item Name</th>
                     <th class="py-3 px-3">Amount</th>
                     <th class="py-3 px-3">Purpose / Supplier</th>
-                    <th class="py-3 px-3 text-right">Action</th>
+                    <th class="py-3 px-3 text-right no-print">Action</th>
                   </tr>
                 </thead>
                 <tbody id="transactions-table-body"></tbody>
@@ -975,7 +986,7 @@
                 class="neu-inset w-full sm:w-64 px-3.5 py-2 text-xs sm:text-sm" />
             </div>
 
-            <div class="w-full overflow-x-auto rounded-xl">
+            <div class="w-full table-scroll-box">
               <table class="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
@@ -988,7 +999,7 @@
                     <th class="py-3 px-3">Root Cause</th>
                     <th class="py-3 px-3">Solution</th>
                     <th class="py-3 px-3">Status</th>
-                    <th class="py-3 px-3 text-right">Action</th>
+                    <th class="py-3 px-3 text-right no-print">Action</th>
                   </tr>
                 </thead>
                 <tbody id="error-table-body"></tbody>
@@ -1080,7 +1091,7 @@
                 class="neu-inset w-full sm:w-64 px-3.5 py-2 text-xs sm:text-sm" />
             </div>
 
-            <div class="w-full overflow-x-auto rounded-xl">
+            <div class="w-full table-scroll-box">
               <table class="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
@@ -1092,7 +1103,7 @@
                     <th class="py-3 px-3 whitespace-nowrap">Density</th>
                     <th class="py-3 px-3 whitespace-nowrap">QC Target</th>
                     <th class="py-3 px-3 whitespace-nowrap">Storage</th>
-                    <th class="py-3 px-3 text-right whitespace-nowrap">Action</th>
+                    <th class="py-3 px-3 text-right whitespace-nowrap no-print">Action</th>
                   </tr>
                 </thead>
                 <tbody id="parameters-table-body"></tbody>
@@ -1257,7 +1268,7 @@
                 class="neu-inset w-full sm:w-64 px-3.5 py-2 text-xs sm:text-sm" />
             </div>
 
-            <div class="w-full overflow-x-auto rounded-xl">
+            <div class="w-full table-scroll-box">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
@@ -1355,7 +1366,7 @@
                 class="neu-inset w-full sm:w-64 px-3.5 py-2 text-xs sm:text-sm" />
             </div>
 
-            <div class="w-full overflow-x-auto rounded-xl">
+            <div class="w-full table-scroll-box">
               <table class="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 neu-row">
@@ -1539,9 +1550,6 @@
   <script>
     const STORAGE_KEY = 'reagentlab_pro_v1';
     const AUTH_KEY = 'reagentlab_pro_auth_bbm';
-    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzcWZSIWSyd_AhiAdfHW-rtEOJPwcKRIisdSE5ptc_gXh2s1zHs4yDlIzHZMVtGjmY-/exec';
-    let isSyncingCloud = false;
-    let cloudSyncTimer = null;
 
     function createInitialData() {
       const today = new Date().toISOString().slice(0, 10);
@@ -1659,6 +1667,14 @@
       };
     }
 
+    // Google Sheets cloud database connection
+    const GOOGLE_SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbzcWZSIWSyd_AhiAdfHW-rtEOJPwcKRIisdSE5ptc_gXh2s1zHs4yDlIzHZMVtGjmY-/exec';
+    const CLOUD_MIGRATION_KEY = 'reagentlab_pro_cloud_migration_v1';
+    let cloudSyncReady = false;
+    let cloudSaveTimer = null;
+    let cloudSaveQueue = Promise.resolve();
+    let localEditVersion = 0;
+
     let appData = loadData();
 
     function loadData() {
@@ -1673,108 +1689,124 @@
       }
     }
 
-    function updateSyncStatus(state, text) {
-      const dot = document.getElementById('cloud-sync-dot');
-      const label = document.getElementById('cloud-sync-label');
-      if (!dot || !label) return;
-      if (state === 'syncing') {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
-        label.textContent = text || 'Syncing...';
-      } else if (state === 'ok') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        label.textContent = text || 'Synced';
-      } else if (state === 'error') {
-        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-        label.textContent = text || 'Offline';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-sky-500';
-        label.textContent = text || 'Cloud Sync';
-      }
-    }
-
-    function saveData(skipCloud = false) {
+    // Keep a local backup and queue a cloud save after every appData change.
+    function saveData() {
       try {
-        appData._updatedAt = new Date().toISOString();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-        if (!skipCloud) {
-          scheduleCloudPush();
-        }
       } catch (err) {
-        console.error('Failed to save data:', err);
+        console.error('Failed to save local data:', err);
       }
+
+      localEditVersion++;
+      if (cloudSyncReady) scheduleCloudSave();
     }
 
-    function scheduleCloudPush() {
-      clearTimeout(cloudSyncTimer);
-      cloudSyncTimer = setTimeout(() => {
-        pushToGoogleSheet();
-      }, 600);
-    }
-
-    async function pushToGoogleSheet() {
-      if (!GOOGLE_SCRIPT_URL) return;
-      try {
-        isSyncingCloud = true;
-        updateSyncStatus('syncing', 'Saving...');
-        const payload = {
-          action: 'saveAll',
-          updatedAt: appData._updatedAt || new Date().toISOString(),
-          data: appData
-        };
-        const res = await fetch(GOOGLE_SCRIPT_URL, {
+    function scheduleCloudSave() {
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(() => {
+        const payload = JSON.stringify({ action: 'save', data: appData });
+        cloudSaveQueue = cloudSaveQueue.then(() => fetch(GOOGLE_SHEETS_API_URL, {
           method: 'POST',
+          mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: payload
+        })).catch(err => {
+          console.error('Google Sheets save failed; local backup is safe:', err);
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const result = await res.json().catch(() => ({ status: 'ok' }));
-        if (result && result.status === 'error') {
-          throw new Error(result.message || 'Apps Script error');
-        }
-        updateSyncStatus('ok', 'Synced');
-      } catch (err) {
-        console.error('Google Sheet push failed:', err);
-        updateSyncStatus('error', 'Sync Error');
-      } finally {
-        isSyncingCloud = false;
-      }
+      }, 700);
     }
 
-    async function syncFromGoogleSheet(manualTrigger = false) {
-      if (!GOOGLE_SCRIPT_URL || isSyncingCloud) return;
+    // Apps Script ContentService is read cross-origin through JSONP.
+    function loadFromGoogleSheets() {
+      return new Promise((resolve, reject) => {
+        const callbackName = '__reagentLabSheetCallback_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        let finished = false;
+        const cleanup = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timeoutId);
+          delete window[callbackName];
+          script.remove();
+        };
+        const timeoutId = setTimeout(() => {
+          cleanup();
+          reject(new Error('Google Sheets connection timed out'));
+        }, 20000);
+
+        window[callbackName] = response => {
+          cleanup();
+          if (response && response.success) resolve(response.data || {});
+          else reject(new Error(response?.message || 'Google Sheets returned an error'));
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Could not load Google Sheets data. Check Apps Script deployment.'));
+        };
+
+        const separator = GOOGLE_SHEETS_API_URL.includes('?') ? '&' : '?';
+        script.src = GOOGLE_SHEETS_API_URL + separator + 'action=get&callback=' + encodeURIComponent(callbackName) + '&_=' + Date.now();
+        document.head.appendChild(script);
+      });
+    }
+
+    function mergeCloudAndLocalData(cloudData, localData) {
+      const merged = { ...createInitialData(), ...cloudData };
+      const keys = new Set([...Object.keys(cloudData || {}), ...Object.keys(localData || {})]);
+
+      keys.forEach(key => {
+        const cloudList = Array.isArray(cloudData?.[key]) ? cloudData[key] : [];
+        const localList = Array.isArray(localData?.[key]) ? localData[key] : [];
+        if (!cloudList.length && !localList.length) return;
+
+        const records = new Map();
+        [...cloudList, ...localList].forEach((item, index) => {
+          const identity = item && typeof item === 'object' && item.id
+            ? String(item.id)
+            : JSON.stringify(item);
+          records.set(identity || String(index), item);
+        });
+        merged[key] = Array.from(records.values());
+      });
+
+      return merged;
+    }
+
+    async function syncGoogleSheetsOnStartup() {
+      const editVersionAtStart = localEditVersion;
       try {
-        isSyncingCloud = true;
-        updateSyncStatus('syncing', 'Loading...');
-        const sep = GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?';
-        const url = `${GOOGLE_SCRIPT_URL}${sep}action=getAll&_ts=${Date.now()}`;
-        const res = await fetch(url, { method: 'GET' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const json = await res.json();
-        const remoteData = json && json.data ? json.data : json;
-        if (remoteData && typeof remoteData === 'object' && (
-          Array.isArray(remoteData.productionLogs) ||
-          Array.isArray(remoteData.masterItems) ||
-          Array.isArray(remoteData.transactions) ||
-          Array.isArray(remoteData.parameters) ||
-          Array.isArray(remoteData.reagentNotes)
-        )) {
-          appData = { ...createInitialData(), ...remoteData };
+        const cloudData = await loadFromGoogleSheets();
+        const hasCloudRecords = Object.values(cloudData).some(value => Array.isArray(value) && value.length > 0);
+        const firstConnection = localStorage.getItem(CLOUD_MIGRATION_KEY) !== 'true';
+
+        if (hasCloudRecords && (firstConnection || localEditVersion !== editVersionAtStart)) {
+          // First connection: merge this device's existing records with Sheet records.
+          // This prevents existing local records from being discarded during migration.
+          appData = mergeCloudAndLocalData(cloudData, appData);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-          refreshAllViews();
-          updateSyncStatus('ok', 'Synced');
-          if (manualTrigger) showToast('Google Sheet data synced');
+          cloudSyncReady = true;
+          scheduleCloudSave();
+        } else if (hasCloudRecords) {
+          // After migration, Google Sheets is the shared source of truth.
+          appData = { ...createInitialData(), ...cloudData };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         } else {
-          // Remote sheet is empty; initialize it with current local data
-          isSyncingCloud = false;
-          await pushToGoogleSheet();
-          if (manualTrigger) showToast('Initialized Google Sheet with current data');
+          // Preserve existing local records and seed the new Google Sheet.
+          cloudSyncReady = true;
+          scheduleCloudSave();
         }
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        localStorage.setItem(CLOUD_MIGRATION_KEY, 'true');
+        cloudSyncReady = true;
+
+        if (typeof refreshAllViews === 'function') refreshAllViews();
+        console.info('ReagentLab Pro: Google Sheets sync initialized.');
       } catch (err) {
-        console.error('Google Sheet fetch failed:', err);
-        updateSyncStatus('error', 'Offline');
-        if (manualTrigger) showToast('Unable to reach Google Sheet (Offline mode)');
-      } finally {
-        isSyncingCloud = false;
+        cloudSyncReady = true;
+        console.error('Google Sheets unavailable; continuing with local storage:', err);
+        if (typeof showToast === 'function') showToast('Cloud unavailable — using this device storage');
       }
     }
 
@@ -1816,6 +1848,21 @@
       if (disp) disp.textContent = formatShortMonth(getActiveMonth());
     }
 
+    function openHeaderMonthPicker() {
+      const input = document.getElementById('global-month');
+      if (!input) return;
+      try {
+        if (typeof input.showPicker === 'function') {
+          input.showPicker();
+        } else {
+          input.focus();
+          input.click();
+        }
+      } catch (err) {
+        input.focus();
+      }
+    }
+
     function handleGlobalMonthChange() {
       updateMonthDisplay();
       refreshAllViews();
@@ -1828,7 +1875,7 @@
       const qcs = (appData.qcDetails || []).filter(q => (q.date || '').startsWith(month));
       const txs = (appData.transactions || []).filter(t => (t.date || '').startsWith(month));
       const errs = (appData.errorLogs || []).filter(e => (e.date || '').startsWith(month));
-      const passCount = prods.filter(p => p.qcStatus === 'Pass').length;
+      const passCount = prods.filter(p => (p.qcRows || []).length && p.qcRows.every(r => getQcRowStatus(r) === 'Pass')).length;
       const passRate = prods.length ? Math.round((passCount / prods.length) * 100) : 100;
 
       const lines = [
@@ -1876,6 +1923,7 @@
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
         }
+        syncGoogleSheetsOnStartup();
       } catch (err) {
         console.error('Failed to open report modal:', err);
       }
@@ -2128,26 +2176,52 @@
       }
     }
 
-    function syncItemNameInput(sourceId) {
-      const map = {
-        'item-name': 'item-name',
-        'item-name-qc': 'qc-item',
-        'item-name-stock': 'item-name',
-        'item-name-sop': 'param-name',
-        'item-name-note': 'note-reagent'
-      };
-      const el = document.getElementById(map[sourceId] || sourceId);
-      if (el && el.value.trim()) {
-        ensureItemRegistered(el.value.trim());
+    function syncItemNameInput(key) {
+      const input = getComboInputElement(key);
+      if (!input) return;
+      const val = String(input.value || '').trim();
+      if (val) {
+        ensureItemRegistered(val);
         saveData();
       }
+    }
+
+    function getAllKnownItems() {
+      const set = new Set();
+      const add = (val) => {
+        const clean = String(val || '').trim();
+        if (clean) set.add(clean);
+      };
+      (appData.items || []).forEach(add);
+      (appData.masterItems || []).forEach(m => add(m.name));
+      (appData.transactions || []).forEach(t => add(t.itemName));
+      (appData.productionLogs || []).forEach(p => add(p.reagent));
+      (appData.qcDetails || []).forEach(q => add(q.item));
+      (appData.parameters || []).forEach(p => add(p.name));
+      (appData.manuals || []).forEach(m => add(m.reagent));
+      (appData.reagentNotes || []).forEach(n => add(n.reagent));
+      return Array.from(set);
     }
 
     function getComboOptions(key) {
       if (key.endsWith('-cat') || key === 'sop-cat') return appData.categories || [];
       if (key.endsWith('-unit')) return appData.units || [];
-      if (key.startsWith('item-name') || key === 'manual-reagent') return appData.items || [];
-      if (key === 'manual-batch') return (appData.productionLogs || []).map(p => p.batch).filter(Boolean);
+      if (key.startsWith('item-name') || key === 'manual-reagent' || key === 'tx-item') return getAllKnownItems();
+      if (key === 'manual-batch') {
+        const seen = new Set();
+        const paired = [];
+        (appData.productionLogs || []).forEach(p => {
+          const b = String(p.batch || '').trim();
+          const r = String(p.reagent || '').trim();
+          if (!b) return;
+          const comboKey = `${b}|||${r}`;
+          if (!seen.has(comboKey)) {
+            seen.add(comboKey);
+            paired.push(r ? `${b} — ${r}` : b);
+          }
+        });
+        return paired;
+      }
       if (key === 'manual-assay') return ['Endpoint', 'Kinetic', 'Fixed Time', 'Turbidimetric'];
       if (key === 'wl-primary' || key === 'wl-sec') return ['340 nm', '405 nm', '505 nm', '546 nm', '570 nm', '630 nm', '700 nm'];
       if (key === 'manual-blank') return ['Reagent Blank', 'Sample Blank', 'Water Blank', 'None'];
@@ -2186,7 +2260,7 @@
       if (!menu || !input) return;
       const q = String(filterText || '').toLowerCase().trim();
       const opts = getComboOptions(key).filter(item => String(item).toLowerCase().includes(q));
-      const canDelete = key.endsWith('-cat') || key === 'sop-cat';
+      const canDelete = key.endsWith('-cat') || key === 'sop-cat' || key.startsWith('item-name') || key === 'tx-item' || key === 'manual-reagent';
 
       if (!opts.length) {
         menu.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">Type to add new entry</div>`;
@@ -2194,9 +2268,14 @@
       }
 
       menu.innerHTML = opts.map(opt => `
-        <div class="flex items-center justify-between px-3 py-1.5 text-xs hover:bg-sky-50 cursor-pointer">
-          <span onclick="selectComboOption('${key}', '${escapeHtml(opt)}')" class="flex-1 font-semibold text-slate-700">${escapeHtml(opt)}</span>
-          ${canDelete ? `<button type="button" onclick="deleteComboCategory(event, '${key}', '${escapeHtml(opt)}')" class="text-rose-500 hover:text-rose-700 font-bold px-1.5" title="Delete">&times;</button>` : ''}
+        <div class="flex items-center justify-between px-3 py-1.5 text-xs hover:bg-sky-50 cursor-pointer gap-1">
+          <span onclick="selectComboOption('${key}', '${escapeHtml(opt)}')" class="flex-1 font-semibold text-slate-700 truncate">${escapeHtml(opt)}</span>
+          ${canDelete ? `
+            <span class="inline-flex items-center gap-1 shrink-0">
+              <button type="button" onclick="editComboOption(event, '${key}', '${escapeHtml(opt)}')" class="text-sky-600 hover:text-sky-800 font-bold px-1" title="Edit">&#9998;</button>
+              <button type="button" onclick="deleteComboOption(event, '${key}', '${escapeHtml(opt)}')" class="text-rose-500 hover:text-rose-700 font-bold px-1" title="Delete">&times;</button>
+            </span>
+          ` : ''}
         </div>
       `).join('');
     }
@@ -2230,11 +2309,92 @@
 
     function selectComboOption(key, value) {
       const input = getComboInputElement(key);
+      if (key === 'manual-batch' && String(value).includes(' — ')) {
+        const parts = String(value).split(' — ');
+        const batchVal = parts[0].trim();
+        const itemVal = parts.slice(1).join(' — ').trim();
+        if (input) {
+          input.value = batchVal;
+          input.dispatchEvent(new Event('change'));
+        }
+        const reagentInput = document.getElementById('manual-reagent');
+        if (reagentInput && itemVal) {
+          reagentInput.value = itemVal;
+          reagentInput.dispatchEvent(new Event('change'));
+        }
+        document.getElementById(`combo-menu-${key}`)?.classList.add('hidden');
+        return;
+      }
+
       if (input) {
         input.value = value;
         input.dispatchEvent(new Event('change'));
       }
+
+      if (key === 'tx-item' || key === 'item-name-stock') {
+        const matchedMaster = (appData.masterItems || []).find(m => String(m.name || '').toLowerCase() === String(value).toLowerCase());
+        const matchedTx = (appData.transactions || []).find(t => String(t.itemName || '').toLowerCase() === String(value).toLowerCase());
+        const catVal = matchedMaster?.category || matchedTx?.category || '';
+        const unitVal = matchedMaster?.unit || matchedTx?.unit || '';
+        if (key === 'tx-item') {
+          const txCat = document.getElementById('tx-category');
+          const txUnit = document.getElementById('tx-unit');
+          if (txCat && catVal && !txCat.value) txCat.value = catVal;
+          if (txUnit && unitVal) txUnit.value = unitVal;
+        } else if (key === 'item-name-stock') {
+          const stCat = document.getElementById('item-cat');
+          const stUnit = document.getElementById('item-unit');
+          if (stCat && catVal && !stCat.value) stCat.value = catVal;
+          if (stUnit && unitVal && !stUnit.value) stUnit.value = unitVal;
+        }
+      }
+
       document.getElementById(`combo-menu-${key}`)?.classList.add('hidden');
+    }
+
+    function editComboOption(event, key, oldVal) {
+      event.stopPropagation();
+      if (!requireEditPermission('edit saved list values')) return;
+      const input = getComboInputElement(key);
+      if (!input) return;
+      input.value = oldVal;
+      input.dataset.editingOldValue = oldVal;
+      input.dataset.editingListKey = key;
+      input.focus();
+      input.select();
+      document.getElementById(`combo-menu-${key}`)?.classList.add('hidden');
+      showToast(`Edit "${oldVal}" in input box & save`);
+    }
+
+    function applyPendingComboRename(inputEl) {
+      if (!inputEl || !inputEl.dataset.editingOldValue) return;
+      const oldVal = inputEl.dataset.editingOldValue;
+      const newVal = String(inputEl.value || '').trim();
+      const listKey = inputEl.dataset.editingListKey || '';
+      delete inputEl.dataset.editingOldValue;
+      delete inputEl.dataset.editingListKey;
+      if (!newVal || oldVal === newVal) return;
+
+      if (listKey.endsWith('-cat') || listKey === 'sop-cat') {
+        appData.categories = (appData.categories || []).map(c => c === oldVal ? newVal : c);
+      } else {
+        appData.items = (appData.items || []).map(i => i === oldVal ? newVal : i);
+      }
+      saveData();
+    }
+
+    function deleteComboOption(event, key, optionName) {
+      event.stopPropagation();
+      if (!requireEditPermission('delete saved list values')) return;
+      if (key.endsWith('-cat') || key === 'sop-cat') {
+        appData.categories = (appData.categories || []).filter(c => c !== optionName);
+      } else {
+        appData.items = (appData.items || []).filter(i => i !== optionName);
+      }
+      saveData();
+      const input = getComboInputElement(key);
+      renderComboMenu(key, input ? input.value : '');
+      showToast(`Removed "${optionName}"`);
     }
 
     function deleteComboCategory(event, key, categoryName) {
@@ -2437,16 +2597,17 @@
       }
     }
 
-    function resetProdQcRows(rows = [{ target: '', range: '', result: '' }]) {
+    function resetProdQcRows(rows = [{ name: '', target: '', range: '', result: '' }]) {
       const container = document.getElementById('prod-qc-rows');
       if (!container) return;
       container.innerHTML = '';
       rows.forEach((r, idx) => {
         const div = document.createElement('div');
-        div.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+        div.className = 'grid grid-cols-1 sm:grid-cols-4 gap-2';
         div.innerHTML = `
-          <input type="text" placeholder="Target (e.g., 100)" value="${escapeHtml(r.target || '')}" oninput="autoCalcQcRange(this)" class="neu-inset px-3 py-1.5 text-xs qc-target-input" />
-          <input type="text" placeholder="Range (Auto ±10%)" value="${escapeHtml(r.range || '')}" class="neu-inset px-3 py-1.5 text-xs qc-range-input" />
+          <input type="text" placeholder="Name (e.g., pH)" value="${escapeHtml(r.name || '')}" class="neu-inset px-3 py-1.5 text-xs qc-name-input" />
+          <input type="text" placeholder="QC Target (e.g., 7.0)" value="${escapeHtml(r.target || '')}" oninput="autoCalcQcRange(this)" class="neu-inset px-3 py-1.5 text-xs qc-target-input" />
+          <input type="text" placeholder="QC Range (e.g., 6.5 - 7.5)" value="${escapeHtml(r.range || '')}" class="neu-inset px-3 py-1.5 text-xs qc-range-input" />
           <div class="flex items-center gap-1.5">
             <input type="text" placeholder="Result" value="${escapeHtml(r.result || '')}" class="neu-inset flex-1 px-3 py-1.5 text-xs qc-result-input" />
             ${idx > 0 ? `<button type="button" onclick="this.parentElement.parentElement.remove()" class="neu-btn px-2.5 py-1.5 text-xs font-bold text-rose-600">&times;</button>` : ''}
@@ -2460,10 +2621,11 @@
       const container = document.getElementById('prod-qc-rows');
       if (!container) return;
       const div = document.createElement('div');
-      div.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+      div.className = 'grid grid-cols-1 sm:grid-cols-4 gap-2';
       div.innerHTML = `
-        <input type="text" placeholder="Target (e.g., 100)" oninput="autoCalcQcRange(this)" class="neu-inset px-3 py-1.5 text-xs qc-target-input" />
-        <input type="text" placeholder="Range (Auto ±10%)" class="neu-inset px-3 py-1.5 text-xs qc-range-input" />
+        <input type="text" placeholder="Name (e.g., pH)" class="neu-inset px-3 py-1.5 text-xs qc-name-input" />
+        <input type="text" placeholder="QC Target (e.g., 7.0)" oninput="autoCalcQcRange(this)" class="neu-inset px-3 py-1.5 text-xs qc-target-input" />
+        <input type="text" placeholder="QC Range (e.g., 6.5 - 7.5)" class="neu-inset px-3 py-1.5 text-xs qc-range-input" />
         <div class="flex items-center gap-1.5">
           <input type="text" placeholder="Result" class="neu-inset flex-1 px-3 py-1.5 text-xs qc-result-input" />
           <button type="button" onclick="this.parentElement.parentElement.remove()" class="neu-btn px-2.5 py-1.5 text-xs font-bold text-rose-600">&times;</button>
@@ -2484,15 +2646,28 @@
       }
     }
 
+    function getQcRowStatus(row) {
+      const resultText = String(row.result ?? '').trim();
+      const rangeText = String(row.range ?? '').trim();
+      if (!resultText || !rangeText) return 'Pending';
+      const result = Number(resultText);
+      const match = rangeText.match(/^\s*(-?\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(-?\d+(?:\.\d+)?)\s*$/i);
+      if (!Number.isFinite(result) || !match) return 'Pending';
+      const low = Number(match[1]);
+      const high = Number(match[2]);
+      return result >= Math.min(low, high) && result <= Math.max(low, high) ? 'Pass' : 'Fail';
+    }
+
     function renderSummary() {
       const month = getActiveMonth();
+      const dotMonth = month.includes('-') ? `${month.split('-')[1]}.${month.split('-')[0]}` : month;
       const labelEl = document.getElementById('summary-month-label');
-      if (labelEl) labelEl.textContent = `Month: ${month}`;
+      if (labelEl) labelEl.textContent = dotMonth;
 
       const kpiGrid = document.getElementById('kpi-grid');
       if (kpiGrid) {
         const monthProds = (appData.productionLogs || []).filter(p => (p.date || '').startsWith(month));
-        const passCount = monthProds.filter(p => p.qcStatus === 'Pass').length;
+        const passCount = monthProds.filter(p => (p.qcRows || []).length && p.qcRows.every(r => getQcRowStatus(r) === 'Pass')).length;
         const passRate = monthProds.length ? Math.round((passCount / monthProds.length) * 100) : 100;
         const openErrors = (appData.errorLogs || []).filter(e => (e.date || '').startsWith(month) && e.status !== 'Resolved').length;
 
@@ -2558,7 +2733,11 @@
       }
 
       tbody.innerHTML = rows.map(p => {
-        const qcSummary = (p.qcRows || []).map(r => `${r.target || '-'} / ${r.range || '-'} / ${r.result || '-'}`).join(' | ') || '-';
+        const qcSummary = (p.qcRows || []).map(r => {
+          const status = getQcRowStatus(r);
+          const colorClass = status === 'Pass' ? 'text-green-700 bg-green-100' : status === 'Fail' ? 'text-red-700 bg-red-100' : 'text-amber-700 bg-amber-100';
+          return `<div class="mb-1 last:mb-0"><span class="font-semibold">${escapeHtml(r.name || '-')}</span>: ${escapeHtml(r.target || '-')} / ${escapeHtml(r.range || '-')} / ${escapeHtml(r.result || '-')} <span class="inline-block rounded px-1.5 py-0.5 text-[10px] font-bold ${colorClass}">${status}</span></div>`;
+        }).join('') || '-';
         return `
           <tr class="neu-row">
             <td class="py-3 px-3 text-xs">${escapeHtml(p.date)}</td>
@@ -2566,10 +2745,10 @@
             <td class="py-3 px-3 text-xs">${escapeHtml(p.category)}</td>
             <td class="py-3 px-3 text-xs font-semibold">${escapeHtml(p.reagent)}</td>
             <td class="py-3 px-3 text-xs">${escapeHtml(p.qty)} ${escapeHtml(p.unit)}</td>
-            <td class="py-3 px-3 text-xs">${escapeHtml(qcSummary)}</td>
-            <td class="py-3 px-3 text-xs font-bold">${escapeHtml(p.qcStatus)}</td>
+            <td class="py-3 px-3 text-xs">${qcSummary}</td>
+            <td class="py-3 px-3 text-xs font-semibold">${escapeHtml(p.qcMachine || p.qcStatus || '-')}</td>
             <td class="py-3 px-3 text-xs text-slate-500">${escapeHtml(p.notes)}</td>
-            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1 no-print">
               <button type="button" onclick="editProduction('${escapeHtml(p.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-sky-700">Edit</button>
               <button type="button" onclick="deleteProduction('${escapeHtml(p.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-rose-600">Del</button>
             </td>
@@ -2610,7 +2789,7 @@
           <td class="py-3 px-3 text-xs font-bold">${escapeHtml(q.result)}</td>
           <td class="py-3 px-3 text-xs font-bold ${q.status === 'Pass' ? 'text-emerald-700' : 'text-rose-600'}">${escapeHtml(q.status)}</td>
           <td class="py-3 px-3 text-xs text-slate-500">${escapeHtml(q.notes)}</td>
-          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1 no-print">
             <button type="button" onclick="editQcDetail('${escapeHtml(q.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-sky-700">Edit</button>
             <button type="button" onclick="deleteQcDetail('${escapeHtml(q.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-rose-600">Del</button>
           </td>
@@ -2660,7 +2839,7 @@
             <td class="py-3 px-3 text-xs font-extrabold">${closing}</td>
             <td class="py-3 px-3 text-xs">${escapeHtml(m.reorder)}</td>
             <td class="py-3 px-3 text-xs font-bold ${isLow ? 'text-rose-600' : 'text-emerald-700'}">${isLow ? 'Low Stock' : 'OK'}</td>
-            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1 no-print">
               <button type="button" onclick="editMasterItem('${escapeHtml(m.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-sky-700">Edit</button>
               <button type="button" onclick="deleteMasterItem('${escapeHtml(m.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-rose-600">Del</button>
             </td>
@@ -2700,7 +2879,7 @@
           <td class="py-3 px-3 text-xs font-semibold">${escapeHtml(t.itemName)}</td>
           <td class="py-3 px-3 text-xs font-bold">${escapeHtml(t.qty)} ${escapeHtml(t.unit)}</td>
           <td class="py-3 px-3 text-xs text-slate-500">${escapeHtml(t.purpose)}</td>
-          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1 no-print">
             <button type="button" onclick="editTransaction('${escapeHtml(t.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-sky-700">Edit</button>
             <button type="button" onclick="deleteTransaction('${escapeHtml(t.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-rose-600">Del</button>
           </td>
@@ -2741,7 +2920,7 @@
           <td class="py-3 px-3 text-xs">${escapeHtml(e.cause)}</td>
           <td class="py-3 px-3 text-xs">${escapeHtml(e.solution)}</td>
           <td class="py-3 px-3 text-xs font-bold">${escapeHtml(e.status)}</td>
-          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1 no-print">
             <button type="button" onclick="editError('${escapeHtml(e.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-sky-700">Edit</button>
             <button type="button" onclick="deleteError('${escapeHtml(e.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-rose-600">Del</button>
           </td>
@@ -2779,7 +2958,7 @@
           <td class="py-3 px-3 text-xs">${escapeHtml(p.conductivity)}</td>
           <td class="py-3 px-3 text-xs">${escapeHtml(p.qcTarget)}</td>
           <td class="py-3 px-3 text-xs">${escapeHtml(p.storage)}</td>
-          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1 no-print">
             <button type="button" onclick="sendSopToQc('${escapeHtml(p.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-emerald-700">QC</button>
             <button type="button" onclick="editParameter('${escapeHtml(p.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-sky-700">Edit</button>
             <button type="button" onclick="deleteParameter('${escapeHtml(p.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-rose-600">Del</button>
@@ -2854,7 +3033,7 @@
           <td class="py-3 px-3 text-xs font-bold">${escapeHtml(n.priority)}</td>
           <td class="py-3 px-3 text-xs font-semibold">${escapeHtml(n.title)}</td>
           <td class="py-3 px-3 text-xs text-slate-600 max-w-xs truncate">${escapeHtml(n.detail)}</td>
-          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1 no-print">
             <button type="button" onclick="editNote('${escapeHtml(n.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-sky-700">Edit</button>
             <button type="button" onclick="deleteNote('${escapeHtml(n.id)}')" class="neu-btn px-2.5 py-1 text-xs font-bold text-rose-600">Del</button>
           </td>
@@ -2893,14 +3072,16 @@
         const reagent = (document.getElementById('prod-reagent')?.value || '').trim();
         const qty = Number(document.getElementById('prod-qty')?.value || 0);
         const unit = (document.getElementById('prod-unit')?.value || 'Bottles').trim();
-        const qcStatus = document.getElementById('prod-qc-status')?.value || 'Pass';
+        const qcMachine = (document.getElementById('prod-qc-machine')?.value || '').trim();
+        const qcStatus = 'Pending';
         const notes = (document.getElementById('prod-notes')?.value || '').trim();
 
         const qcRows = Array.from(document.querySelectorAll('#prod-qc-rows .grid')).map(row => ({
+          name: (row.querySelector('.qc-name-input')?.value || '').trim(),
           target: (row.querySelector('.qc-target-input')?.value || '').trim(),
           range: (row.querySelector('.qc-range-input')?.value || '').trim(),
           result: (row.querySelector('.qc-result-input')?.value || '').trim()
-        })).filter(r => r.target || r.range || r.result);
+        })).filter(r => r.name || r.target || r.range || r.result);
 
         ensureItemRegistered(reagent);
         ensureCategoryRegistered(category);
@@ -2908,13 +3089,13 @@
 
         if (editId) {
           appData.productionLogs = (appData.productionLogs || []).map(p =>
-            p.id === editId ? { ...p, date, batch, category, reagent, qty, unit, qcRows, qcStatus, notes } : p
+            p.id === editId ? { ...p, date, batch, category, reagent, qty, unit, qcRows, qcMachine, qcStatus, notes } : p
           );
           showToast('Production record updated');
         } else {
           appData.productionLogs.unshift({
             id: 'prod-' + Date.now(),
-            date, batch, category, reagent, qty, unit, qcRows, qcStatus, notes
+            date, batch, category, reagent, qty, unit, qcRows, qcMachine, qcStatus, notes
           });
           showToast('Production record saved');
         }
@@ -2938,9 +3119,9 @@
       document.getElementById('prod-reagent').value = p.reagent || '';
       document.getElementById('prod-qty').value = p.qty ?? '';
       document.getElementById('prod-unit').value = p.unit || 'Bottles';
-      document.getElementById('prod-qc-status').value = p.qcStatus || 'Pass';
+      document.getElementById('prod-qc-machine').value = p.qcMachine || '';
       document.getElementById('prod-notes').value = p.notes || '';
-      resetProdQcRows(p.qcRows && p.qcRows.length ? p.qcRows : [{ target: '', range: '', result: '' }]);
+      resetProdQcRows(p.qcRows && p.qcRows.length ? p.qcRows.map(r => ({ ...r, name: r.name || '' })) : [{ name: '', target: '', range: '', result: '' }]);
       document.getElementById('prod-form-mode-badge').textContent = 'Edit Production & QC Record';
       document.getElementById('prod-cancel-edit-btn')?.classList.remove('hidden');
     }
@@ -2953,7 +3134,7 @@
       if (dateEl) dateEl.value = today;
       const unitEl = document.getElementById('prod-unit');
       if (unitEl) unitEl.value = 'Bottles';
-      resetProdQcRows([{ target: '', range: '', result: '' }]);
+      resetProdQcRows([{ name: '', target: '', range: '', result: '' }]);
       document.getElementById('prod-form-mode-badge').textContent = 'Add Production & QC Record';
       document.getElementById('prod-cancel-edit-btn')?.classList.add('hidden');
     }
@@ -3346,10 +3527,10 @@
         ensureItemRegistered(sop.name || '');
       }
       if (paramInput) {
-        paramInput.value = sop.ph ? 'pH / QC Check' : 'QC Check';
+        paramInput.value = sop.ph ? 'pH Target' : 'QC Check';
       }
       if (targetInput) {
-        targetInput.value = sop.qcTarget || sop.ph || '';
+        targetInput.value = sop.ph || sop.qcTarget || '';
       }
       if (notesInput) {
         notesInput.value = sop.category ? `SOP: ${sop.category}` : '';
@@ -3362,7 +3543,7 @@
         batchInput.value = latestBatch.batch;
       }
 
-      showToast(`Loaded "${sop.name}" into Batch & Item QC`);
+      showToast(`Loaded "${sop.name}" (pH: ${sop.ph || '-'}) into Batch & Item QC`);
       batchInput?.focus();
     }
 
@@ -3533,6 +3714,13 @@
       showToast('Reagent note deleted');
     }
 
+    // Attach rename sync on all forms when saving
+    document.querySelectorAll('form').forEach(formEl => {
+      formEl.addEventListener('submit', () => {
+        formEl.querySelectorAll('input[data-editing-old-value]').forEach(inp => applyPendingComboRename(inp));
+      }, true);
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       try {
         const today = new Date().toISOString().slice(0, 10);
@@ -3556,7 +3744,6 @@
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
         }
-        syncFromGoogleSheet(false);
       } catch (err) {
         console.error('Initialization error:', err);
       }
