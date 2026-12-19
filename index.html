@@ -1674,6 +1674,9 @@
     let cloudSaveTimer = null;
     let cloudSaveQueue = Promise.resolve();
     let localEditVersion = 0;
+    let cloudLastAppliedEditVersion = 0;
+    let cloudPollTimer = null;
+    let cloudPullInProgress = false;
 
     let appData = loadData();
 
@@ -1705,12 +1708,17 @@
       clearTimeout(cloudSaveTimer);
       cloudSaveTimer = setTimeout(() => {
         const payload = JSON.stringify({ action: 'save', data: appData });
+        const versionAtSend = localEditVersion;
         cloudSaveQueue = cloudSaveQueue.then(() => fetch(GOOGLE_SHEETS_API_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: payload
-        })).catch(err => {
+        })).then(() => {
+          // no-cors cannot expose the response, but a completed request lets us
+          // mark this local revision as sent; the next poll verifies the content.
+          cloudLastAppliedEditVersion = Math.max(cloudLastAppliedEditVersion, versionAtSend);
+        }).catch(err => {
           console.error('Google Sheets save failed; local backup is safe:', err);
         });
       }, 700);
@@ -1800,6 +1808,8 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         localStorage.setItem(CLOUD_MIGRATION_KEY, 'true');
         cloudSyncReady = true;
+        cloudLastAppliedEditVersion = localEditVersion;
+        startGoogleSheetsAutoRefresh();
 
         if (typeof refreshAllViews === 'function') refreshAllViews();
         console.info('ReagentLab Pro: Google Sheets sync initialized.');
@@ -1808,6 +1818,40 @@
         console.error('Google Sheets unavailable; continuing with local storage:', err);
         if (typeof showToast === 'function') showToast('Cloud unavailable — using this device storage');
       }
+    }
+
+    // Google Sheets is not realtime. Poll periodically so another open device
+    // receives changes without requiring a manual page reload.
+    async function refreshFromGoogleSheets() {
+      if (!cloudSyncReady || cloudPullInProgress) return;
+      cloudPullInProgress = true;
+      const editVersionAtStart = localEditVersion;
+      try {
+        const cloudData = await loadFromGoogleSheets();
+        const incoming = { ...createInitialData(), ...cloudData };
+        const incomingSignature = JSON.stringify(incoming);
+        const localSignature = JSON.stringify(appData);
+
+        if (incomingSignature !== localSignature && editVersionAtStart === localEditVersion &&
+            cloudLastAppliedEditVersion === localEditVersion && !cloudSaveTimer) {
+          appData = incoming;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          cloudLastAppliedEditVersion = localEditVersion;
+          if (typeof refreshAllViews === 'function') refreshAllViews();
+          showToast('Updated from Google Sheets');
+        } else if (incomingSignature === localSignature) {
+          cloudLastAppliedEditVersion = localEditVersion;
+        }
+      } catch (err) {
+        console.warn('Google Sheets auto-refresh failed:', err);
+      } finally {
+        cloudPullInProgress = false;
+      }
+    }
+
+    function startGoogleSheetsAutoRefresh() {
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      cloudPollTimer = setInterval(refreshFromGoogleSheets, 10000);
     }
 
     function showToast(message) {
@@ -1923,7 +1967,6 @@
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
         }
-        syncGoogleSheetsOnStartup();
       } catch (err) {
         console.error('Failed to open report modal:', err);
       }
@@ -3744,6 +3787,8 @@
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
         }
+        // Start cloud sync immediately on every device, not only when a report opens.
+        syncGoogleSheetsOnStartup();
       } catch (err) {
         console.error('Initialization error:', err);
       }
